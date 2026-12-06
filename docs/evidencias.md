@@ -52,10 +52,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: recorrer los héroes para calcular el coste y la potencia de un equipo, obtener roles sin duplicados y mostrar el resumen en la app.
+
+Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo, reduce, map y Set); labs/vite/src/App.tsx (integración del resumen en la interfaz).
+
+Prueba o captura: las pruebas del editor están superadas. El equipo vacío da coste y potencia 0; con tres héroes da coste 90 y potencia 211; los roles salen sin duplicados. En la app, los tres primeros héroes muestran 75 créditos y 184 de potencia.
+
+Qué aprendí / decisión propia: aprendí a recorrer las estadísticas y los datos de los héroes para crear un resumen del equipo.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Spread y rest
 

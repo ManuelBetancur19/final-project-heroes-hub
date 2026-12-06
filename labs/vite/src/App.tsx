@@ -4,6 +4,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esObjeto } from "../../../packages/dominio/estado";
 import { catalogoSchema } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
 // Guarda la dirección base común de la API.
@@ -17,7 +18,7 @@ export function App() {
     estado: "cargando",
   });
 
-  // Guarda lo que la persona escribe en el buscador.
+  // Guarda lo que se escribe en el buscador.
   const [textoBusqueda, setTextoBusqueda] = useState("");
 
   // Cambia al pulsar Reintentar para volver a consultar la API.
@@ -68,6 +69,7 @@ export function App() {
         setEstadoCarga({ estado: "listo", datos: heroes });
       })
       .catch((error: unknown) => {
+        // Ignora errores de una consulta que ya fue cancelada.
         if (controller.signal.aborted) {
           return;
         }
@@ -84,11 +86,17 @@ export function App() {
     return () => controller.abort();
   }, [intento]);
 
-  // Filtra los héroes cada vez que cambia la lista o el texto de búsqueda.
+  // Filtra los héroes cuando cambia la lista o el texto de búsqueda.
   const heroesFiltrados =
     estadoCarga.estado === "listo"
       ? filtrarHeroes(estadoCarga.datos, textoBusqueda)
       : [];
+
+  // Resume los tres primeros héroes cuando el catálogo está listo.
+  const resumen =
+    estadoCarga.estado === "listo"
+      ? resumirEquipo(estadoCarga.datos.slice(0, 3))
+      : null;
 
   return (
     <main>
@@ -111,17 +119,26 @@ export function App() {
         </div>
       ) : (
         <>
-          <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
+          <div className="buscador">
+            <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
 
-          {/* Actualiza el texto que recibe la función de filtro. */}
-          <input
-            id="buscar-heroe"
-            type="search"
-            value={textoBusqueda}
-            onChange={(evento) => setTextoBusqueda(evento.target.value)}
-          />
+            {/* Actualiza el texto que recibe la función de filtro. */}
+            <input
+              id="buscar-heroe"
+              type="search"
+              value={textoBusqueda}
+              onChange={(evento) => setTextoBusqueda(evento.target.value)}
+            />
+          </div>
 
           <h2>{heroesFiltrados.length} héroes encontrados</h2>
+
+          {/* Muestra el coste y la potencia de los tres primeros héroes. */}
+          {resumen && (
+            <p>
+              {resumen.coste} créditos · {resumen.potencia} de potencia
+            </p>
+          )}
 
           {/* Muestra el héroe cuyo botón Reclutar se pulsó. */}
           {heroeSeleccionado && (
