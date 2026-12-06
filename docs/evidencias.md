@@ -16,10 +16,15 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: crear una tarjeta reutilizable para el catálogo Vite, pasarle el héroe y la función onReclutar, y mostrar el nombre del héroe seleccionado. El tema también pide comprobar HMR y el build, y compartir tipos o componentes con la app Next.js.
+
+Archivo y símbolo: labs/vite/src/TarjetaHeroe.tsx (TarjetaHeroe); labs/vite/src/App.tsx (API_BASE_URL, consulta del catálogo y selección del héroe); packages/dominio/tipos.ts (Heroe).
+
+Prueba o captura: antes de estos cambios reportaste que la app inició en el navegador. Falta comprobarla de nuevo con los cambios actuales: pulsar Reclutar, cambiar el título para revisar HMR y ejecutar el build.
+
+Qué aprendí / decisión propia: aprendí que TarjetaHeroe puede recibir los datos del héroe y una función mediante props, y que una URL base común permite agregar la ruta de cada recurso.
+
+Pendiente: Ninguno
 
 ## Módulo 3 · TypeScript profundizado
 
