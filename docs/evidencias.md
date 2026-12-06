@@ -76,10 +76,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: organizar el código en módulos ES y usar destructuring, encadenamiento opcional, nullish coalescing e import dinámico.
+
+Archivo y símbolo: packages/dominio/etiqueta.ts (etiquetaMision); labs/vite/src/App.tsx (etiqueta de la misión y carga dinámica del detalle); labs/vite/src/components/tarjetaHero/TarjetaHero.tsx (acceso opcional al retrato).
+
+Prueba o captura: las pruebas están superadas: sin misión se muestra «Sin misión» y presupuesto 100; se conservan el presupuesto 0 y el nombre vacío. En la app se muestra la etiqueta y el detalle se carga al abrirlo.
+
+Qué aprendí / decisión propia: aprendí a combinar módulos y operadores modernos de JavaScript para trabajar con datos opcionales y mostrar el detalle de la misión cuando se necesita.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 

@@ -3,8 +3,8 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esObjeto } from "../../../packages/dominio/estado";
 import { catalogoSchema } from "../../../packages/dominio/esquemas";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
@@ -13,14 +13,17 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
+// Usa la misión de ejemplo del taller; su presupuesto 0 se conserva.
+const MISION_ACTUAL = {
+  nombre: "Apagón en el puerto",
+  presupuesto: 0,
+};
+
 export function App() {
   // Representa la carga, el error o los héroes recibidos.
   const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
     estado: "cargando",
   });
-
-  // Guarda los héroes que se agregaron al equipo.
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
 
   // Guarda lo que se escribe en el buscador.
   const [textoBusqueda, setTextoBusqueda] = useState("");
@@ -28,10 +31,16 @@ export function App() {
   // Cambia al pulsar Reintentar para volver a consultar la API.
   const [intento, setIntento] = useState(0);
 
-  // Actualiza el equipo usando la función de reclutamiento.
-  const onReclutar = (heroe: Heroe) => {
-    setEquipo((actual) => reclutar(actual, heroe));
-  };
+  // Guarda el héroe cuyo botón Reclutar se pulsó.
+  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
+    null
+  );
+
+  // Controla si se muestra el detalle de la misión.
+  const [detalleAbierto, setDetalleAbierto] = useState(false);
+
+  // Calcula la etiqueta de la misión antes del return.
+  const etiqueta = etiquetaMision(MISION_ACTUAL);
 
   // Consulta y valida el catálogo al iniciar o reintentar.
   useEffect(() => {
@@ -96,8 +105,11 @@ export function App() {
       ? filtrarHeroes(estadoCarga.datos, textoBusqueda)
       : [];
 
-  // Resume el coste, la potencia y los roles del equipo actual.
-  const resumen = resumirEquipo(equipo);
+  // Resume los tres primeros héroes cuando el catálogo está listo.
+  const resumen =
+    estadoCarga.estado === "listo"
+      ? resumirEquipo(estadoCarga.datos.slice(0, 3))
+      : null;
 
   return (
     <main>
@@ -106,14 +118,28 @@ export function App() {
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
 
-        {/* Muestra cuántos héroes hay en el equipo, de un máximo de cuatro. */}
-        <p>Héroes en tu equipo: {equipo.length}/4</p>
-      </header>
+        {/* Muestra el nombre y presupuesto de la misión. */}
+        <section aria-labelledby="titulo-mision">
+          <h2 id="titulo-mision">{etiqueta.nombre}</h2>
+          <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
 
-      {/* Muestra el resumen del equipo reclutado. */}
-      <p>
-        {resumen.coste} créditos · {resumen.potencia} de potencia
-      </p>
+          {/* Abre o cierra el detalle directamente en esta página. */}
+          <button
+            aria-expanded={detalleAbierto}
+            aria-controls="detalle-mision"
+            onClick={() => setDetalleAbierto((abierto) => !abierto)}
+          >
+            {detalleAbierto ? "Cerrar detalle" : "Ver detalle"}
+          </button>
+
+          {detalleAbierto && (
+            <section id="detalle-mision" aria-label="Detalle de la misión">
+              <h3>{etiqueta.nombre}</h3>
+              <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
+            </section>
+          )}
+        </section>
+      </header>
 
       {estadoCarga.estado === "cargando" ? (
         <p role="status">Buscando héroes…</p>
@@ -142,13 +168,27 @@ export function App() {
 
           <h2>{heroesFiltrados.length} héroes encontrados</h2>
 
+          {/* Muestra el resumen de los tres primeros héroes. */}
+          {resumen && (
+            <p>
+              {resumen.coste} créditos · {resumen.potencia} de potencia
+            </p>
+          )}
+
+          {/* Muestra el héroe cuyo botón Reclutar se pulsó. */}
+          {heroeSeleccionado && (
+            <p role="status">
+              Seleccionaste a {heroeSeleccionado.nombre}
+            </p>
+          )}
+
           <div className="catalogo">
             {/* Cada tarjeta recibe los datos y la acción de reclutar. */}
             {heroesFiltrados.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={onReclutar}
+                onReclutar={setHeroeSeleccionado}
               />
             ))}
           </div>
