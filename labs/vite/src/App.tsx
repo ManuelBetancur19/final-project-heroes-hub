@@ -4,6 +4,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esObjeto } from "../../../packages/dominio/estado";
 import { catalogoSchema } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { reclutar } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
@@ -18,16 +19,19 @@ export function App() {
     estado: "cargando",
   });
 
+  // Guarda los héroes que se agregaron al equipo.
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+
   // Guarda lo que se escribe en el buscador.
   const [textoBusqueda, setTextoBusqueda] = useState("");
 
   // Cambia al pulsar Reintentar para volver a consultar la API.
   const [intento, setIntento] = useState(0);
 
-  // Guarda el héroe cuyo botón Reclutar se pulsó.
-  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
-    null
-  );
+  // Actualiza el equipo usando la función de reclutamiento.
+  const onReclutar = (heroe: Heroe) => {
+    setEquipo((actual) => reclutar(actual, heroe));
+  };
 
   // Consulta y valida el catálogo al iniciar o reintentar.
   useEffect(() => {
@@ -92,11 +96,8 @@ export function App() {
       ? filtrarHeroes(estadoCarga.datos, textoBusqueda)
       : [];
 
-  // Resume los tres primeros héroes cuando el catálogo está listo.
-  const resumen =
-    estadoCarga.estado === "listo"
-      ? resumirEquipo(estadoCarga.datos.slice(0, 3))
-      : null;
+  // Resume el coste, la potencia y los roles del equipo actual.
+  const resumen = resumirEquipo(equipo);
 
   return (
     <main>
@@ -104,7 +105,15 @@ export function App() {
         <p>RETO 04 / MI LABORATORIO</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+
+        {/* Muestra cuántos héroes hay en el equipo, de un máximo de cuatro. */}
+        <p>Héroes en tu equipo: {equipo.length}/4</p>
       </header>
+
+      {/* Muestra el resumen del equipo reclutado. */}
+      <p>
+        {resumen.coste} créditos · {resumen.potencia} de potencia
+      </p>
 
       {estadoCarga.estado === "cargando" ? (
         <p role="status">Buscando héroes…</p>
@@ -133,27 +142,13 @@ export function App() {
 
           <h2>{heroesFiltrados.length} héroes encontrados</h2>
 
-          {/* Muestra el coste y la potencia de los tres primeros héroes. */}
-          {resumen && (
-            <p>
-              {resumen.coste} créditos · {resumen.potencia} de potencia
-            </p>
-          )}
-
-          {/* Muestra el héroe cuyo botón Reclutar se pulsó. */}
-          {heroeSeleccionado && (
-            <p role="status">
-              Seleccionaste a {heroeSeleccionado.nombre}
-            </p>
-          )}
-
           <div className="catalogo">
             {/* Cada tarjeta recibe los datos y la acción de reclutar. */}
             {heroesFiltrados.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={setHeroeSeleccionado}
+                onReclutar={onReclutar}
               />
             ))}
           </div>

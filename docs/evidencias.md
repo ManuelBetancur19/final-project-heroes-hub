@@ -64,10 +64,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: actualizar el equipo sin mutar el array y crear una función con rest para sumar costes.
+
+Archivo y símbolo: packages/dominio/reclutar.ts (reclutar y sumarCreditos); labs/vite/src/App.tsx (estado equipo, callback onReclutar y contador).
+
+Prueba o captura: las pruebas del editor están superadas: reclutar no muta el array, no admite héroes duplicados ni un quinto integrante, y sumarCreditos(20, 30, 40) devuelve 90. En la app, el contador llega hasta cuatro y el mismo héroe no se duplica.
+
+Qué aprendí / decisión propia: aprendí a usar spread para crear un array actualizado sin modificar el original y rest para recibir varios costes en una sola función.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · JavaScript moderno
 
