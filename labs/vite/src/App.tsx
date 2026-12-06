@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 import { useCatalogoContext } from "./contexts/CatalogoContext";
@@ -12,14 +13,25 @@ const MISION_ACTUAL = {
   presupuesto: 0,
 };
 
-// Lee el texto de búsqueda guardado en la dirección de la página.
-function leerBusquedaDeUrl() {
-  return new URLSearchParams(window.location.search).get("q") ?? "";
+// Lee los filtros guardados en la dirección de la página.
+function leerFiltrosDeUrl() {
+  const parametros = new URLSearchParams(window.location.search);
+
+  return {
+    nombre: parametros.get("nombre") ?? "",
+    rol: parametros.get("rol") ?? "",
+  };
 }
 
 export function App() {
-  // Guarda lo que se escribe en el buscador.
-  const [textoBusqueda, setTextoBusqueda] = useState(leerBusquedaDeUrl);
+  // Inicializa los filtros a partir de la URL actual.
+  const [filtros, setFiltros] = useState(leerFiltrosDeUrl);
+
+  // Mantiene los valores editables del formulario antes de aplicarlos.
+  const [filtrosFormulario, setFiltrosFormulario] = useState(leerFiltrosDeUrl);
+
+  // Muestra un mensaje si el formulario recibe un valor inesperado.
+  const [errorFormulario, setErrorFormulario] = useState("");
 
   // Guarda el héroe cuya tarjeta se pulsó.
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
@@ -29,14 +41,17 @@ export function App() {
   // Controla si se muestra el detalle de la misión.
   const [detalleAbierto, setDetalleAbierto] = useState(false);
 
-  // Mantiene el campo de búsqueda sincronizado si cambia la URL del navegador.
+  // Actualiza los filtros si se navega con atrás o adelante.
   useEffect(() => {
-    const sincronizarBusqueda = () => {
-      setTextoBusqueda(leerBusquedaDeUrl());
+    const sincronizarFiltros = () => {
+      const filtrosUrl = leerFiltrosDeUrl();
+      setFiltros(filtrosUrl);
+      setFiltrosFormulario(filtrosUrl);
+      setErrorFormulario("");
     };
 
-    window.addEventListener("popstate", sincronizarBusqueda);
-    return () => window.removeEventListener("popstate", sincronizarBusqueda);
+    window.addEventListener("popstate", sincronizarFiltros);
+    return () => window.removeEventListener("popstate", sincronizarFiltros);
   }, []);
 
   // Obtiene el catálogo y sus estados compartidos por Context.
@@ -58,23 +73,37 @@ export function App() {
   // Calcula el resumen del equipo actual.
   const resumen = resumirEquipo(equipo);
 
-  // Filtra los héroes según el texto de búsqueda.
-  const heroesFiltrados = filtrarHeroes(heroes, textoBusqueda);
+  // Filtra primero por nombre y luego por rol si se eligió uno.
+  const heroesPorNombre = filtrarHeroes(heroes, filtros.nombre);
+  const heroesFiltrados = filtros.rol
+    ? heroesPorNombre.filter((heroe) => heroe.rol === filtros.rol)
+    : heroesPorNombre;
 
-  // Actualiza el campo y el parámetro q de la URL al escribir.
-  const actualizarBusqueda = (valor: string) => {
-    setTextoBusqueda(valor);
+  // Obtiene las opciones de rol disponibles en el catálogo.
+  const rolesDisponibles = [...new Set(heroes.map((heroe) => heroe.rol))];
 
-    const parametros = new URLSearchParams(window.location.search);
-    if (valor.trim()) {
-      parametros.set("q", valor);
-    } else {
-      parametros.delete("q");
+  // Crea el enlace con los filtros actuales codificados.
+  const consulta = serializarFiltros(filtros.nombre, filtros.rol);
+  const enlace = `${window.location.pathname}?${consulta}${window.location.hash}`;
+
+  // Lee y valida los valores del formulario antes de aplicarlos a los filtros.
+  const aplicarFiltros = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+
+    // FormData permite leer los campos del formulario por su atributo name.
+    const datosFormulario = new FormData(evento.currentTarget);
+    const nombre = datosFormulario.get("nombre");
+    const rol = datosFormulario.get("rol");
+
+    // Los campos deben ser texto; un File o un campo ausente no es válido aquí.
+    if (typeof nombre !== "string" || typeof rol !== "string") {
+      setErrorFormulario("Revisa los filtros e inténtalo de nuevo.");
+      return;
     }
 
-    const query = parametros.toString();
-    const nuevaUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
-    window.history.replaceState(null, "", nuevaUrl);
+    // Los valores vacíos se aceptan para permitir quitar los filtros.
+    setErrorFormulario("");
+    setFiltros({ nombre, rol });
   };
 
   // Envía el ID del héroe elegido al reducer y actualiza la selección visible.
@@ -156,17 +185,50 @@ export function App() {
             )}
           </section>
 
-          <div className="buscador">
+          <form className="buscador" onSubmit={aplicarFiltros}>
             <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
 
-            {/* Actualiza el texto que recibe la función de filtro. */}
+            {/* Guarda el texto en el formulario hasta pulsar Aplicar filtros. */}
             <input
               id="buscar-heroe"
+              name="nombre"
               type="search"
-              value={textoBusqueda}
-              onChange={(evento) => actualizarBusqueda(evento.target.value)}
+              value={filtrosFormulario.nombre}
+              onChange={(evento) =>
+                setFiltrosFormulario((actuales) => ({
+                  ...actuales,
+                  nombre: evento.target.value,
+                }))
+              }
             />
-          </div>
+
+            <label htmlFor="filtrar-rol">Filtrar por rol</label>
+            <select
+              id="filtrar-rol"
+              name="rol"
+              value={filtrosFormulario.rol}
+              onChange={(evento) =>
+                setFiltrosFormulario((actuales) => ({
+                  ...actuales,
+                  rol: evento.target.value,
+                }))
+              }
+            >
+              <option value="">Todos los roles</option>
+              {rolesDisponibles.map((rol) => (
+                <option key={rol} value={rol}>
+                  {rol}
+                </option>
+              ))}
+            </select>
+
+            <button type="submit">Aplicar filtros</button>
+
+            {errorFormulario && <p role="alert">{errorFormulario}</p>}
+          </form>
+
+          {/* Enlace para compartir los filtros actuales. */}
+          <a href={enlace}>Compartir filtros</a>
 
           <h2>{heroesFiltrados.length} héroes encontrados</h2>
 

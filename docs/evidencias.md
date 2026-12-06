@@ -122,10 +122,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar JSON para el catálogo, URLSearchParams para compartir filtros y FormData en el formulario; documentar su validación y límites.
+
+Archivo y símbolo: packages/dominio/esquemas.ts (catalogoSchema); packages/dominio/filtros.ts (serializarFiltros); labs/vite/src/App.tsx (filtros de URL y formulario con FormData); docs/formatos.md.
+
+Prueba o captura: las pruebas de serializarFiltros quedaron superadas y comprobé que el formulario aplica correctamente los filtros.
+
+Qué aprendí / decisión propia: aprendí a usar distintos formatos para intercambiar y validar información en la aplicación.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Componentes UI modernos
 
