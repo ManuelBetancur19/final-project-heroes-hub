@@ -100,10 +100,15 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: cargar el catálogo con un hook propio, manejar carga, errores y reintentos, cancelar la petición al desmontar el componente y compartir el estado con Context.
+
+Archivo y símbolo: labs/vite/src/hooks/useCatalogo.ts (useCatalogo); labs/vite/src/contexts/CatalogoContext.tsx (CatalogoProvider, useCatalogoContext); labs/vite/src/main.tsx (conecta el Provider); labs/vite/src/App.tsx (consume el Context).
+
+Prueba o captura: comprobé la carga del catálogo, el manejo del error, el reintento y la cancelación de una petición lenta en Network.
+
+Qué aprendí / decisión propia: aprendí a separar la carga del catálogo en un hook y compartir su estado con los componentes mediante Context.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Gestión de estado global
 
