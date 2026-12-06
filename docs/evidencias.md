@@ -112,10 +112,13 @@ Pendiente: ninguno.
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: packages/dominio/equipoReducer.ts (equipoReducer); labs/vite/src/contexts/CatalogoContext.tsx (CatalogoProvider, idsEquipo, dispatchEquipo); labs/vite/src/main.tsx (Provider); labs/vite/src/App.tsx (equipo, búsqueda y parámetro q).
+
+Prueba o captura: las pruebas del reducer pasaron. Comprobé agregar, retirar y vaciar el equipo, el límite de cuatro héroes, la ausencia de duplicados y la restauración del equipo al recargar. La búsqueda se sincroniza con la URL.
+
+Qué aprendí / decisión propia: aprendí a compartir los IDs locales del equipo con Context y derivar los héroes desde el catálogo remoto, sin guardar una copia duplicada del catálogo.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Formatos de intercambio
 
