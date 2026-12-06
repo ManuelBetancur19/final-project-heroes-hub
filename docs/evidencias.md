@@ -12,7 +12,7 @@ Prueba o captura: ejecuté npm install y npm run dev; la aplicación inició en 
 
 Qué aprendí / decisión propia: aprendí que npm administra las dependencias y que los scripts de package.json permiten iniciar el proyecto. Usé el package-lock.json para conservar las versiones instaladas.
 
-Pendiente: ninguno.
+Pendiente: Ninguno.
 
 ## Módulo 4 · Primer proyecto React y Vite
 
@@ -28,10 +28,15 @@ Pendiente: Ninguno
 
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: modelar la carga con una unión discriminada genérica, usar un type guard y validar con Zod el catálogo recibido, incluidos id, nombre, rol, coste y las estadísticas.
+
+Archivo y símbolo: packages/dominio/estado.ts (EstadoCarga<T>, esObjeto); packages/dominio/esquemas.ts (heroeSchema, catalogoSchema); labs/vite/src/App.tsx (validación de la respuesta antes de guardarla y estados de carga); tsconfig.json (opción strict).
+
+Prueba o captura: con un catálogo válido se muestra la lista de héroes. En un fixture de prueba, cambié coste a texto; Zod rechazó el dato y la interfaz mostró el error.
+
+Qué aprendí / decisión propia: aprendí a crear esquemas con Zod para validar los datos del catálogo antes de usarlos en la aplicación y mostrar un error si no cumplen el formato esperado.
+
+Pendiente: Ninguno.
 
 ## Módulo 3 · Funciones flecha y anónimas
 

@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero"; 
+import type { EstadoCarga } from "../../../packages/dominio/estado";
+import { esObjeto } from "../../../packages/dominio/estado";
+import { catalogoSchema } from "../../../packages/dominio/esquemas";
+import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
 // Guarda la dirección base común de la API.
 const API_BASE_URL =
@@ -8,14 +11,10 @@ const API_BASE_URL =
   "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
 export function App() {
-  // Guarda la lista de héroes recibida desde la API.
-  const [heroes, setHeroes] = useState<Heroe[]>([]);
-
-  // Guarda un mensaje si falla la carga.
-  const [error, setError] = useState("");
-
-  // Indica si la app está buscando los héroes.
-  const [cargando, setCargando] = useState(true);
+  // Representa la carga, el error o los héroes recibidos.
+  const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
+    estado: "cargando",
+  });
 
   // Cambia al pulsar Reintentar para volver a consultar la API.
   const [intento, setIntento] = useState(0);
@@ -25,44 +24,61 @@ export function App() {
     null
   );
 
-  // Consulta el catálogo al iniciar y cada vez que cambia intento.
+  // Consulta y valida el catálogo al iniciar o reintentar.
   useEffect(() => {
     const controller = new AbortController();
 
-    setCargando(true);
-    setError("");
+    setEstadoCarga({ estado: "cargando" });
 
-    // Agrega la ruta del catálogo a la dirección base común.
     fetch(`${API_BASE_URL}/catalogo`, { signal: controller.signal })
-      .then((respuesta) => {
+      .then(async (respuesta) => {
         if (!respuesta.ok) {
           throw new Error("No pudimos cargar los héroes");
         }
 
-        return respuesta.json();
-      })
-      .then((datos) => {
-        // Confirma que la respuesta tenga una lista de héroes.
-        if (!Array.isArray(datos.heroes)) {
-          throw new Error("Catálogo inválido");
+        // Trata la respuesta externa como desconocida hasta validarla.
+        const datos: unknown = await respuesta.json();
+
+        // Comprueba primero que la respuesta sea un objeto.
+        if (!esObjeto(datos)) {
+          throw new Error("El catálogo recibido no es un objeto válido");
         }
 
-        setHeroes(datos.heroes);
-      })
-      .catch((error) => {
-        // Evita mostrar errores de una búsqueda que fue cancelada.
-        if (!controller.signal.aborted) {
-          setError(String(error));
+        // Zod valida la lista y los campos de cada héroe.
+        const resultado = catalogoSchema.safeParse(datos);
+
+        if (!resultado.success) {
+          const detalles = resultado.error.issues
+            .map((problema) => {
+              const campo = problema.path.join(".");
+              return `${campo}: ${problema.message}`;
+            })
+            .join("; ");
+
+          throw new Error(`El catálogo no es válido. ${detalles}`);
         }
+
+        return resultado.data.heroes;
       })
-      .finally(() => {
-        // Oculta el mensaje de carga cuando termina la consulta.
-        if (!controller.signal.aborted) {
-          setCargando(false);
+      .then((heroes) => {
+        // Guarda los héroes solo después de que Zod los valide.
+        setEstadoCarga({ estado: "listo", datos: heroes });
+      })
+      .catch((error: unknown) => {
+        // Ignora errores de una consulta que ya fue cancelada.
+        if (controller.signal.aborted) {
+          return;
         }
+
+        const mensaje =
+          error instanceof Error
+            ? error.message
+            : "Ocurrió un error al cargar los héroes";
+
+        setEstadoCarga({ estado: "error", mensaje });
       });
 
-    // Cancela la búsqueda si el componente deja de usarse.
+    // Cancela la consulta si el componente deja de usarse.
     return () => controller.abort();
   }, [intento]);
 
@@ -74,22 +90,22 @@ export function App() {
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
 
-      {cargando ? (
+      {estadoCarga.estado === "cargando" ? (
         <p role="status">Buscando héroes…</p>
-      ) : error ? (
+      ) : estadoCarga.estado === "error" ? (
         <div role="alert">
-          <p>{error}</p>
+          <p>{estadoCarga.mensaje}</p>
 
-          {/* Aumenta el intento para volver a ejecutar el efecto de carga. */}
+          {/* Cambia el intento para volver a consultar el catálogo. */}
           <button onClick={() => setIntento((numero) => numero + 1)}>
             Reintentar
           </button>
         </div>
       ) : (
         <>
-          <h2>{heroes.length} héroes disponibles</h2>
+          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
 
-          {/* Muestra el héroe cuando se pulsa su botón Reclutar. */}
+          {/* Muestra el héroe cuyo botón Reclutar se pulsó. */}
           {heroeSeleccionado && (
             <p role="status">
               Seleccionaste a {heroeSeleccionado.nombre}
@@ -98,7 +114,7 @@ export function App() {
 
           <div className="catalogo">
             {/* Cada tarjeta recibe los datos y la acción de reclutar. */}
-            {heroes.map((heroe) => (
+            {estadoCarga.datos.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
