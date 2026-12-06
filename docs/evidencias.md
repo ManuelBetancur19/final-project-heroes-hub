@@ -88,10 +88,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: calcular el resumen del equipo de forma síncrona y cargar el catálogo de forma asíncrona usando Promise.all, AbortController, manejo de errores y reintento.
+
+Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo); packages/dominio/cargar.ts (cargarJSON); labs/vite/src/App.tsx (carga en paralelo, validación, cancelación y reintento).
+
+Prueba o captura: las pruebas de cargarJSON están superadas: devuelve el JSON en una respuesta 200, rechaza una respuesta 404 y pasa la señal de cancelación a fetch. En la app comprobé la carga del catálogo, el manejo del error, el reintento y la cancelación de la petición.
+
+Qué aprendí / decisión propia: aprendí a separar el cálculo síncrono de la carga asíncrona y a cancelar peticiones con AbortController cuando ya no se necesitan.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Hooks desde cero
 

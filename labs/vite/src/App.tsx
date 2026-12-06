@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esObjeto } from "../../../packages/dominio/estado";
-import { catalogoSchema } from "../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
 // Guarda la dirección base común de la API.
@@ -42,27 +42,25 @@ export function App() {
   // Calcula la etiqueta de la misión antes del return.
   const etiqueta = etiquetaMision(MISION_ACTUAL);
 
-  // Consulta y valida el catálogo al iniciar o reintentar.
+  // Carga el catálogo y valida su forma al iniciar o reintentar.
   useEffect(() => {
     const controller = new AbortController();
+    const url = `${API_BASE_URL}/catalogo`;
+    let heroesValidados: Heroe[] | null = null;
 
     setEstadoCarga({ estado: "cargando" });
 
-    fetch(`${API_BASE_URL}/catalogo`, { signal: controller.signal })
-      .then(async (respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error("No pudimos cargar los héroes");
-        }
-
-        // Trata la respuesta externa como desconocida hasta validarla.
-        const datos: unknown = await respuesta.json();
-
+    // Pide el catálogo y carga el esquema de validación en paralelo.
+    Promise.all([
+      cargarJSON<unknown>(url, controller.signal),
+      import("../../../packages/dominio/esquemas"),
+    ])
+      .then(([datos, esquemas]) => {
         if (!esObjeto(datos)) {
           throw new Error("El catálogo recibido no es un objeto válido");
         }
 
-        // Zod valida la lista y los campos de cada héroe.
-        const resultado = catalogoSchema.safeParse(datos);
+        const resultado = esquemas.catalogoSchema.safeParse(datos);
 
         if (!resultado.success) {
           const detalles = resultado.error.issues
@@ -78,11 +76,11 @@ export function App() {
         return resultado.data.heroes;
       })
       .then((heroes) => {
-        // Guarda los héroes solo después de que Zod los valide.
-        setEstadoCarga({ estado: "listo", datos: heroes });
+        // Guarda el resultado para mostrarlo al finalizar la cadena.
+        heroesValidados = heroes;
       })
       .catch((error: unknown) => {
-        // Ignora errores de una consulta que ya fue cancelada.
+        // Ignora errores de una petición que ya fue cancelada.
         if (controller.signal.aborted) {
           return;
         }
@@ -93,9 +91,15 @@ export function App() {
             : "Ocurrió un error al cargar los héroes";
 
         setEstadoCarga({ estado: "error", mensaje });
+      })
+      .finally(() => {
+        // Marca la carga como lista si la petición terminó correctamente.
+        if (!controller.signal.aborted && heroesValidados !== null) {
+          setEstadoCarga({ estado: "listo", datos: heroesValidados });
+        }
       });
 
-    // Cancela la consulta si el componente deja de usarse.
+    // Cancela la petición si el componente deja de usarse.
     return () => controller.abort();
   }, [intento]);
 
