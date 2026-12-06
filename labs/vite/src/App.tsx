@@ -3,6 +3,7 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esObjeto } from "../../../packages/dominio/estado";
 import { catalogoSchema } from "../../../packages/dominio/esquemas";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 
 // Guarda la dirección base común de la API.
@@ -15,6 +16,9 @@ export function App() {
   const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
     estado: "cargando",
   });
+
+  // Guarda lo que la persona escribe en el buscador.
+  const [textoBusqueda, setTextoBusqueda] = useState("");
 
   // Cambia al pulsar Reintentar para volver a consultar la API.
   const [intento, setIntento] = useState(0);
@@ -39,7 +43,6 @@ export function App() {
         // Trata la respuesta externa como desconocida hasta validarla.
         const datos: unknown = await respuesta.json();
 
-        // Comprueba primero que la respuesta sea un objeto.
         if (!esObjeto(datos)) {
           throw new Error("El catálogo recibido no es un objeto válido");
         }
@@ -65,7 +68,6 @@ export function App() {
         setEstadoCarga({ estado: "listo", datos: heroes });
       })
       .catch((error: unknown) => {
-        // Ignora errores de una consulta que ya fue cancelada.
         if (controller.signal.aborted) {
           return;
         }
@@ -81,6 +83,12 @@ export function App() {
     // Cancela la consulta si el componente deja de usarse.
     return () => controller.abort();
   }, [intento]);
+
+  // Filtra los héroes cada vez que cambia la lista o el texto de búsqueda.
+  const heroesFiltrados =
+    estadoCarga.estado === "listo"
+      ? filtrarHeroes(estadoCarga.datos, textoBusqueda)
+      : [];
 
   return (
     <main>
@@ -103,7 +111,17 @@ export function App() {
         </div>
       ) : (
         <>
-          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
+          <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
+
+          {/* Actualiza el texto que recibe la función de filtro. */}
+          <input
+            id="buscar-heroe"
+            type="search"
+            value={textoBusqueda}
+            onChange={(evento) => setTextoBusqueda(evento.target.value)}
+          />
+
+          <h2>{heroesFiltrados.length} héroes encontrados</h2>
 
           {/* Muestra el héroe cuyo botón Reclutar se pulsó. */}
           {heroeSeleccionado && (
@@ -114,7 +132,7 @@ export function App() {
 
           <div className="catalogo">
             {/* Cada tarjeta recibe los datos y la acción de reclutar. */}
-            {estadoCarga.datos.map((heroe) => (
+            {heroesFiltrados.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}

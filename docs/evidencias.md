@@ -12,7 +12,7 @@ Prueba o captura: ejecuté npm install y npm run dev; la aplicación inició en 
 
 Qué aprendí / decisión propia: aprendí que npm administra las dependencias y que los scripts de package.json permiten iniciar el proyecto. Usé el package-lock.json para conservar las versiones instaladas.
 
-Pendiente: Ninguno.
+Pendiente: ninguno.
 
 ## Módulo 4 · Primer proyecto React y Vite
 
@@ -24,7 +24,7 @@ Prueba o captura: antes de estos cambios reportaste que la app inició en el nav
 
 Qué aprendí / decisión propia: aprendí que TarjetaHeroe puede recibir los datos del héroe y una función mediante props, y que una URL base común permite agregar la ruta de cada recurso.
 
-Pendiente: Ninguno
+Pendiente: ninguno
 
 ## Módulo 3 · TypeScript profundizado
 
@@ -36,14 +36,19 @@ Prueba o captura: con un catálogo válido se muestra la lista de héroes. En un
 
 Qué aprendí / decisión propia: aprendí a crear esquemas con Zod para validar los datos del catálogo antes de usarlos en la aplicación y mostrar un error si no cumplen el formato esperado.
 
-Pendiente: Ninguno.
+Pendiente: ninguno.
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar callbacks de filtro y eventos, e incluir una decisión sobre this o cierre léxico.
+
+Archivo y símbolo: packages/dominio/filtrar.ts (filtrarHeroes y el callback de .filter); labs/vite/src/App.tsx (onChange y el uso de filtrarHeroes).
+
+Prueba o captura: ejecuté las pruebas del editor y comprobé la búsqueda en la interfaz.
+
+Qué aprendí / decisión propia: aprendí que el callback flecha de filter puede acceder a textoNormalizado desde la función que lo contiene. Ese acceso se llama cierre léxico; aquí no necesito usar this.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Recorrer arrays y objetos
 
