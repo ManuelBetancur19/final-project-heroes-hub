@@ -7,7 +7,10 @@
     "dev": "vite --config labs/vite/vite.config.ts",
     "build": "tsc --noEmit && vite build --config labs/vite/vite.config.ts",
     "preview": "vite preview --config labs/vite/vite.config.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -15,6 +18,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "6.3.0",

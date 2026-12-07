@@ -146,10 +146,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: configurar los comandos de desarrollo, build, verificación de tipos, lint, formato y pruebas.
+
+Archivo y símbolo: package.json (scripts); playwright.config.ts; tsconfig.json (types e include).
+
+Prueba o captura: ejecuté los seis comandos requeridos y comprobé que funcionan. La configuración de Playwright y los tipos de Node también quedaron resueltos.
+
+Qué aprendí / decisión propia: aprendí a organizar las tareas del proyecto con scripts de npm y a configurar los tipos de Node para TypeScript.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Testing frontend
 
