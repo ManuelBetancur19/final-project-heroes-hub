@@ -4,6 +4,7 @@ import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { EstadoCatalogo } from "./components/estadoCatalogo/estadoCatalogo";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 import { useCatalogoContext } from "./contexts/CatalogoContext";
 
@@ -112,6 +113,15 @@ export function App() {
     setHeroeSeleccionado(heroe);
   };
 
+  // Busca el héroe seleccionado por el componente de estado del catálogo.
+  const onSeleccionarHeroe = (id: number) => {
+    const heroe = heroes.find((heroeActual) => heroeActual.id === id);
+
+    if (heroe) {
+      setHeroeSeleccionado(heroe);
+    }
+  };
+
   return (
     <main>
       <header>
@@ -145,17 +155,20 @@ export function App() {
         </section>
       </header>
 
-      {cargando ? (
-        <p role="status">Buscando héroes…</p>
-      ) : error ? (
-        <div role="alert">
-          <p>{error}</p>
+      <>
+        <section aria-labelledby="selector-catalogo-titulo">
+          <h2 id="selector-catalogo-titulo">Selector rápido de héroes</h2>
 
-          {/* Vuelve a solicitar el catálogo mediante el hook. */}
-          <button onClick={reintentar}>Reintentar</button>
-        </div>
-      ) : (
-        <>
+          {/* Muestra carga, error, lista vacía o botones para seleccionar héroes. */}
+          <EstadoCatalogo
+            estado={cargando ? "cargando" : error ? "error" : "listo"}
+            heroes={heroesFiltrados.map(({ id, nombre }) => ({ id, nombre }))}
+            error={error}
+            onReintentar={reintentar}
+            onSeleccionar={onSeleccionarHeroe}
+          />
+        </section>
+
           {/* Muestra el coste y la potencia del equipo local. */}
           <section aria-labelledby="equipo-titulo">
             <h2 id="equipo-titulo">Equipo</h2>
@@ -239,18 +252,19 @@ export function App() {
             </p>
           )}
 
-          <div className="catalogo">
-            {/* Crea una tarjeta por cada héroe filtrado. */}
-            {heroesFiltrados.map((heroe) => (
-              <TarjetaHeroe
-                key={heroe.id}
-                heroe={heroe}
-                onReclutar={onReclutar}
-              />
-            ))}
-          </div>
-        </>
-      )}
+          {/* Conserva las tarjetas para consultar datos y reclutar héroes. */}
+          {!cargando && !error && (
+            <div className="catalogo">
+              {heroesFiltrados.map((heroe) => (
+                <TarjetaHeroe
+                  key={heroe.id}
+                  heroe={heroe}
+                  onReclutar={onReclutar}
+                />
+              ))}
+            </div>
+          )}
+      </>
     </main>
   );
 }

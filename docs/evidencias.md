@@ -134,10 +134,15 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles.
+
+Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración).
+
+Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones.
+
+Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
