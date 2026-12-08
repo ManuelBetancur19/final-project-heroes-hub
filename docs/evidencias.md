@@ -182,10 +182,15 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: cargar el catálogo en el servidor sin caché y pasar los héroes a un componente cliente para filtrarlos.
+
+Archivo y símbolo: apps/web/lib/catalogoServidor.ts (cargarCatalogoServidor); apps/web/app/catalogo/page.tsx; apps/web/components/FiltrosCatalogo.tsx; apps/web/app/loading.tsx; apps/web/app/error.tsx.
+
+Prueba o captura: npm run build terminó correctamente. Next.js identificó / como ruta estática y /catalogo como dinámica. Confirmaste que el catálogo y el filtro funcionan en el navegador.
+
+Qué aprendí / decisión propia: aprendí a cargar datos en un componente de servidor y pasarlos a un componente cliente, que hidrata la búsqueda y actualiza los resultados.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Servicios web
 
