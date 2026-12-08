@@ -12,7 +12,7 @@ type Props = { misionId: number; heroes: Heroe[] };
 // Permite revisar los integrantes y guardar el equipo con la sesión activa.
 export function PanelEquipo({ misionId, heroes }: Props) {
   const { ids, despachar } = useEquipo();
-  const { sesion } = useSesion();
+  const { sesion, limpiarSiNoAutorizado } = useSesion();
   const [nombre, setNombre] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
@@ -35,12 +35,14 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         // Confirma el cambio consultando nuevamente los equipos guardados.
         setEquiposActualizados(await listarEquipos(sesion.token));
       } catch (errorConsulta) {
+        limpiarSiNoAutorizado(errorConsulta);
         setError(
           `El equipo se creó, pero no se pudo actualizar la lista: ${errorConsulta instanceof Error ? errorConsulta.message : "error de consulta"}`,
         );
       }
     } catch (errorRecibido) {
       // El servicio conserva el mensaje que entrega la API.
+      limpiarSiNoAutorizado(errorRecibido);
       setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo guardar el equipo.");
     } finally {
       setGuardando(false);

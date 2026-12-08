@@ -29,7 +29,7 @@ function leerObjetoJSON(texto: string): Record<string, unknown> {
 
 // Agrupa consulta, edición y eliminación de equipos y asignaciones.
 export function GestionOperaciones() {
-  const { sesion } = useSesion();
+  const { sesion, limpiarSiNoAutorizado } = useSesion();
   const [equipos, setEquipos] = useState<unknown[]>([]);
   const [asignaciones, setAsignaciones] = useState<unknown[]>([]);
   const [idEquipo, setIdEquipo] = useState("");
@@ -55,11 +55,13 @@ export function GestionOperaciones() {
       setEquipos(listaEquipos);
       setAsignaciones(listaAsignaciones);
     } catch (errorRecibido) {
+      // Un 401 invalida la sesión que estaba guardada en el Context.
+      limpiarSiNoAutorizado(errorRecibido);
       setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudieron cargar las listas.");
     } finally {
       setCargando(false);
     }
-  }, [sesion]);
+  }, [sesion, limpiarSiNoAutorizado]);
 
   useEffect(() => {
     void recargarListas();
@@ -75,6 +77,8 @@ export function GestionOperaciones() {
       setMensaje(textoExito);
       await recargarListas();
     } catch (errorRecibido) {
+      // Un token rechazado debe sacar a la persona de las vistas privadas.
+      limpiarSiNoAutorizado(errorRecibido);
       setError(errorRecibido instanceof Error ? errorRecibido.message : "La operación no se completó.");
     }
   }

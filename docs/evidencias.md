@@ -218,10 +218,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · Autenticación y autorización
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: registrar e iniciar sesión con la API, consultar al usuario actual, mantener el token en memoria y cerrar sesión. Mostrar carga y errores; limpiar la sesión ante un 401 y permitir reintentar si falla la conexión al salir.
+
+Archivo y símbolo: apps/web/lib/autenticacion.ts (registrarUsuario, iniciarSesion, obtenerUsuarioActual, cerrarSesion); apps/web/context/sesion.tsx; apps/web/components/FormularioAcceso.tsx; apps/web/components/Cabecera.tsx.
+
+Prueba o captura: npm run build terminó correctamente. Comprobé registro, inicio y cierre de sesión; el reintento al simular un fallo de red; y que la API rechaza con 401 un token revocado y la app limpia la sesión.
+
+Qué aprendí / decisión propia: aprendí a conectar los métodos de autenticación con Context y a mantener el token en memoria.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Formularios complejos
 
