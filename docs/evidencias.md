@@ -230,10 +230,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · Formularios complejos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: validar nombre e integrantes con Zod, conectar el esquema con React Hook Form y mostrar errores de validación y del servidor.
+
+Archivo y símbolo: apps/web/lib/formulario.ts (equipoSchema, leerFormulario); apps/web/components/PanelEquipo.tsx (useForm, zodResolver y envío del equipo); apps/web/package.json y apps/web/package-lock.json (dependencias).
+
+Prueba o captura: npm run build terminó correctamente. En el navegador comprobé los errores con datos inválidos y el envío con dos héroes y un nombre con espacios; se mostró la respuesta y se actualizó la lista.
+
+Qué aprendí / decisión propia: aprendí a validar formularios y arreglos dinámicos antes de enviar los datos a la API.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · APIs type-safe
 
