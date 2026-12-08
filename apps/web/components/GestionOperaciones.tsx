@@ -18,6 +18,11 @@ import {
 
 type TipoRecurso = "equipo" | "asignacion";
 
+// Consulta las listas en paralelo para reutilizar la operación en carga y recarga.
+function cargarListas(token: string): Promise<[unknown[], unknown[]]> {
+  return Promise.all([listarEquipos(token), listarAsignaciones(token)]);
+}
+
 // Lee un JSON escrito en el formulario y muestra un error entendible si no es válido.
 function leerObjetoJSON(texto: string): Record<string, unknown> {
   const valor: unknown = JSON.parse(texto);
@@ -37,7 +42,8 @@ export function GestionOperaciones() {
   const [datosEquipo, setDatosEquipo] = useState('{"nombre":"","integrantes":[]}');
   const [datosAsignacion, setDatosAsignacion] = useState("{}");
   const [detalle, setDetalle] = useState<unknown>(null);
-  const [cargando, setCargando] = useState(false);
+  // La consulta inicial empieza en carga; las recargas manuales la activan al pulsar.
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
 
@@ -45,13 +51,9 @@ export function GestionOperaciones() {
   const recargarListas = useCallback(async () => {
     if (!sesion) return;
 
-    setCargando(true);
-    setError("");
     try {
-      const [listaEquipos, listaAsignaciones] = await Promise.all([
-        listarEquipos(sesion.token),
-        listarAsignaciones(sesion.token),
-      ]);
+      const [listaEquipos, listaAsignaciones] = await cargarListas(sesion.token);
+      setError("");
       setEquipos(listaEquipos);
       setAsignaciones(listaAsignaciones);
     } catch (errorRecibido) {
@@ -64,8 +66,42 @@ export function GestionOperaciones() {
   }, [sesion, limpiarSiNoAutorizado]);
 
   useEffect(() => {
+    if (!sesion) return;
+
+    let cancelada = false;
+
+    // La respuesta asíncrona actualiza las listas solo mientras esta vista siga activa.
+    cargarListas(sesion.token)
+      .then(([listaEquipos, listaAsignaciones]) => {
+        if (cancelada) return;
+        setError("");
+        setEquipos(listaEquipos);
+        setAsignaciones(listaAsignaciones);
+      })
+      .catch((errorRecibido: unknown) => {
+        if (cancelada) return;
+        limpiarSiNoAutorizado(errorRecibido);
+        setError(
+          errorRecibido instanceof Error
+            ? errorRecibido.message
+            : "No se pudieron cargar las listas.",
+        );
+      })
+      .finally(() => {
+        if (!cancelada) setCargando(false);
+      });
+
+    return () => {
+      cancelada = true;
+    };
+  }, [sesion, limpiarSiNoAutorizado]);
+
+  // Las acciones de usuario muestran el estado de carga antes de volver a consultar.
+  function iniciarRecarga() {
+    setCargando(true);
+    setError("");
     void recargarListas();
-  }, [recargarListas]);
+  }
 
   async function ejecutar(accion: () => Promise<unknown>, textoExito: string) {
     setError("");
@@ -75,6 +111,7 @@ export function GestionOperaciones() {
       const respuesta = await accion();
       setDetalle(respuesta);
       setMensaje(textoExito);
+      setCargando(true);
       await recargarListas();
     } catch (errorRecibido) {
       // Un token rechazado debe sacar a la persona de las vistas privadas.
@@ -116,11 +153,11 @@ export function GestionOperaciones() {
 
   return (
     <section aria-label="Administración de equipos y asignaciones">
-      <button type="button" onClick={() => void recargarListas()} disabled={cargando}>
+      <button type="button" onClick={iniciarRecarga} disabled={cargando}>
         {cargando ? "Actualizando listas…" : "Volver a consultar listas"}
       </button>
 
-      {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => void recargarListas()}>Reintentar consulta</button></div>}
+      {error && <div role="alert"><p>{error}</p><button type="button" onClick={iniciarRecarga}>Reintentar consulta</button></div>}
       {mensaje && <p role="status">{mensaje}</p>}
       {detalle !== null && <pre aria-label="Respuesta de la API">{JSON.stringify(detalle, null, 2)}</pre>}
 
