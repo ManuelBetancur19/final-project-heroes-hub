@@ -194,10 +194,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · Servicios web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: consultar héroes por página, obtener el detalle de un héroe y guardar un equipo con la API, mostrando carga, errores, reintento y resultado.
+
+Archivo y símbolo: apps/web/lib/servicios.ts (obtenerHeroes, obtenerHeroe, crearEquipo); apps/web/app/catalogo/page.tsx; apps/web/app/heroes/[id]/page.tsx; apps/web/components/FormacionCatalogo.tsx; apps/web/components/PanelEquipo.tsx.
+
+Prueba o captura: ejecuté npm run build y npm run dev. Comprobé localmente el catálogo, la paginación, el detalle y el flujo del equipo.
+
+Qué aprendí / decisión propia: aprendí a separar las solicitudes HTTP en métodos reutilizables y a mostrar sus estados en las vistas.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · REST API
 

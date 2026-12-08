@@ -1,36 +1,25 @@
 import Link from "next/link";
-import { PanelEquipo } from "../../../components/PanelEquipo";
+import { FormacionCatalogo } from "../../../components/FormacionCatalogo";
 import { Pendiente } from "../../../components/Pendiente";
+import { obtenerHeroes } from "../../../lib/servicios";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+type Props = { params: Promise<{ id: string }> };
 
-// Formación de un equipo para una misión. La clase tema-formacion cambia el acento a
-// dorado en todo lo que está dentro (paso 31), sin estilos nuevos en los componentes.
+// Carga héroes en el servidor y deja en el cliente la búsqueda y selección.
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
+  const datos = await obtenerHeroes(1);
+
   return (
     <main className="pagina tema-formacion">
       <Link href="/">← Volver a la campaña</Link>
       <p className="kicker">Cuartel de operaciones</p>
       <h1>Formación · misión {id}</h1>
       <Pendiente pasos={[22, 12]} titulo="Briefing de la misión">
-        Consulta la misión con consultarMision(misionId) por GraphQL (paso 22) y muestra nombre,
-        lugar, presupuesto, objetivo y roles en un diálogo accesible: foco atrapado, Escape para
-        cerrar y foco de vuelta al botón que lo abrió.
+        Consulta la misión con consultarMision por GraphQL y muestra su briefing en un diálogo accesible.
       </Pendiente>
-      <div className="dos-columnas">
-        <section aria-label="Héroes disponibles">
-          <Pendiente pasos={[11, 17, 25]} titulo="Héroes para reclutar">
-            Carga los héroes de la API y pásalos al componente FiltrosCatalogo. Reutiliza la lista
-            con TarjetaHeroe. El botón Reclutar despacha
-            {" { tipo: \"añadir\", id } "} y marca la tarjeta como seleccionada.
-          </Pendiente>
-        </section>
-        <PanelEquipo misionId={misionId} />
-      </div>
+      <FormacionCatalogo heroes={datos.results} misionId={misionId} />
     </main>
   );
 }

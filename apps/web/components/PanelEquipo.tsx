@@ -1,31 +1,120 @@
 "use client";
 
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
-import { Pendiente } from "./Pendiente";
+import { useSesion } from "../context/sesion";
+import { crearEquipo, type EntradaEquipo } from "../lib/servicios";
 
-type Props = {
-  misionId: number;
-};
+type Props = { misionId: number; heroes: Heroe[] };
 
-// Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
-export function PanelEquipo({ misionId }: Props) {
-  const { ids } = useEquipo();
+// Permite revisar los integrantes y guardar el equipo con la sesión activa.
+export function PanelEquipo({ misionId, heroes }: Props) {
+  const { ids, despachar } = useEquipo();
+  const { sesion } = useSesion();
+  const [nombre, setNombre] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [resultado, setResultado] = useState<unknown>(null);
+
+  const integrantes = heroes.filter((heroe) => ids.includes(heroe.id));
+
+  async function guardar(datos: EntradaEquipo) {
+    if (!sesion) return;
+
+    setGuardando(true);
+    setError("");
+    setResultado(null);
+
+    try {
+      const respuesta = await crearEquipo(sesion.token, datos);
+      setResultado(respuesta);
+    } catch (errorRecibido) {
+      // El servicio conserva el mensaje que entrega la API.
+      setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo guardar el equipo.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    void guardar({ nombre: nombre.trim(), integrantes: ids });
+  }
+
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">Misión {misionId} · {ids.length} de 4 héroes</p>
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar cada uno.
-        El reducer del paso 10 impide repetidos y un quinto integrante.
-      </Pendiente>
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión.
-        El nombre del equipo y los integrantes se validan con el formulario del paso 20.
-      </Pendiente>
-      <Pendiente pasos={[17, 18, 21, 22]} titulo="Guardar y asignar">
-        Con la sesión activa: crearEquipo (paso 17 o 18), valida la respuesta con interpretarEquipo
-        (paso 21) y asigna el equipo a la misión con asignarEquipo por GraphQL (paso 22) o con
-        crearAsignacion. Muestra los errores de la API (400, 401, 409) junto al botón.
-      </Pendiente>
+      <h2>Tu equipo</h2>
+
+      {integrantes.length === 0 ? (
+        <p>Recluta héroes para formar tu equipo.</p>
+      ) : (
+        <ul>
+          {integrantes.map((heroe) => (
+            <li key={heroe.id}>
+              {heroe.nombre}{" "}
+              <button
+                type="button"
+                onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
+                aria-label={`Retirar a ${heroe.nombre}`}
+              >
+                Retirar
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {ids.length > 0 && (
+        <button type="button" onClick={() => despachar({ tipo: "vaciar" })}>
+          Vaciar equipo
+        </button>
+      )}
+
+      <form onSubmit={enviar}>
+        <label htmlFor="nombre-equipo">Nombre del equipo</label>
+        <input
+          id="nombre-equipo"
+          name="nombre"
+          value={nombre}
+          onChange={(evento) => setNombre(evento.target.value)}
+          required
+          minLength={2}
+          maxLength={60}
+        />
+
+        {!sesion && (
+          <p role="status">
+            Inicia sesión para guardar el equipo. <Link href="/ingresar">Ir a ingresar</Link>
+          </p>
+        )}
+
+        {error && <p role="alert">{error}</p>}
+        {resultado !== null && (
+          <div role="status">
+            <p>El equipo se guardó. Respuesta de la API:</p>
+            <pre>{JSON.stringify(resultado, null, 2)}</pre>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={!sesion || ids.length === 0 || guardando}
+        >
+          {guardando ? "Guardando equipo…" : "Guardar equipo"}
+        </button>
+        {error && sesion && ids.length > 0 && (
+          <button
+            type="button"
+            disabled={guardando}
+            onClick={() => void guardar({ nombre: nombre.trim(), integrantes: ids })}
+          >
+            Reintentar
+          </button>
+        )}
+      </form>
     </aside>
   );
 }

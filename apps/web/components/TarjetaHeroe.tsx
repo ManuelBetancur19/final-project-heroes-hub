@@ -1,19 +1,32 @@
+"use client";
+
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { Pendiente } from "./Pendiente";
+import { useEquipo } from "../context/equipo";
+import { EnlaceHeroe } from "./EnlaceHeroe";
 
-type Props = {
-  heroe: Heroe;
-  seleccionada?: boolean;
-};
+type Props = { heroe: Heroe };
 
-// Tarjeta de un héroe del catálogo. Recibe los datos por props; no hace peticiones.
+// Presenta un héroe y permite agregar o retirar su ID del equipo compartido.
 export function TarjetaHeroe({ heroe }: Props) {
+  const { ids, despachar } = useEquipo();
+  const seleccionado = ids.includes(heroe.id);
+
   return (
-    <Pendiente pasos={[2, 15, 36]} titulo={`Tarjeta de ${heroe.nombre}`}>
-      Lleva aquí tu TarjetaHeroe del laboratorio (paso 2): retrato del atlas, rol, coste,
-      estadísticas y botón Reclutar que despacha {"{ tipo: \"añadir\", id }"} al EquipoContext.
-      El nombre enlaza al expediente con EnlaceHeroe (paso 15). Los estilos van en
-      TarjetaHeroe.module.css (paso 36).
-    </Pendiente>
+    <article className="tarjeta-heroe">
+      <h3><EnlaceHeroe heroe={heroe} /></h3>
+      <p>{heroe.rol} · {heroe.coste} créditos</p>
+      <dl>
+        <div><dt>Fuerza</dt><dd>{heroe.fuerza}</dd></div>
+        <div><dt>Inteligencia</dt><dd>{heroe.inteligencia}</dd></div>
+        <div><dt>Velocidad</dt><dd>{heroe.velocidad}</dd></div>
+      </dl>
+      <button
+        type="button"
+        onClick={() => despachar({ tipo: seleccionado ? "retirar" : "añadir", id: heroe.id })}
+        aria-pressed={seleccionado}
+      >
+        {seleccionado ? "Retirar del equipo" : "Reclutar"}
+      </button>
+    </article>
   );
 }

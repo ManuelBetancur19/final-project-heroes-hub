@@ -1,30 +1,59 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pendiente } from "../../../components/Pendiente";
+import type { Heroe } from "../../../../../packages/dominio/tipos";
+import { obtenerHeroe } from "../../../lib/servicios";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+type Props = { params: Promise<{ id: string }> };
+type ErrorConStatus = Error & { status?: number };
 
-// Expediente de un héroe. La ruta debe funcionar al abrirla o recargarla directamente.
+// Muestra el expediente cargado desde la API para el ID de la ruta.
 export default async function ExpedienteHeroe({ params }: Props) {
   const { id } = await params;
   const idNumerico = Number(id);
 
-  // Muestra la página 404 si el segmento no representa un ID válido.
   if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
     notFound();
   }
 
+  let heroe: Heroe;
+
+  try {
+    heroe = await obtenerHeroe(idNumerico);
+  } catch (error) {
+    // Un ID válido que no existe también debe mostrar la página 404 de esta ruta.
+    if ((error as ErrorConStatus).status === 404) {
+      notFound();
+    }
+    throw error;
+  }
+
+  const estadisticas = [
+    ["Fuerza", heroe.fuerza],
+    ["Inteligencia", heroe.inteligencia],
+    ["Velocidad", heroe.velocidad],
+  ] as const;
+
   return (
     <main className="pagina">
       <Link href="/catalogo">← Volver al catálogo</Link>
-      <h1>Expediente {idNumerico}</h1>
-      <Pendiente pasos={[15, 17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17). Si el id no es válido o la API responde 404,
-        llama a notFound() de next/navigation y crea app/heroes/[id]/not-found.tsx. Muestra
-        retrato, rol, coste y las estadísticas recorriendo el objeto (paso 5).
-      </Pendiente>
+      <p className="kicker">Expediente de héroe</p>
+      <h1>{heroe.nombre}</h1>
+      {heroe.arte?.retrato && (
+        // El arte llega desde la API y se muestra como imagen decorativa.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={heroe.arte.retrato} alt={`Retrato de ${heroe.nombre}`} width="240" />
+      )}
+      <p>Rol: {heroe.rol}</p>
+      <p>Coste: {heroe.coste} créditos</p>
+      <h2>Estadísticas</h2>
+      <dl>
+        {estadisticas.map(([nombre, valor]) => (
+          <div key={nombre}>
+            <dt>{nombre}</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
     </main>
   );
 }
