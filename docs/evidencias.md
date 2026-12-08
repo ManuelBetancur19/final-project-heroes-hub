@@ -242,10 +242,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · APIs type-safe
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: validar en tiempo de ejecución la respuesta de la API al crear un equipo y diferenciar errores de formato, HTTP y red.
+
+Archivo y símbolo: apps/web/lib/respuestaEquipo.ts (Equipo, esEquipo, interpretarEquipo); apps/web/components/PanelEquipo.tsx (validación antes de mostrar el resultado).
+
+Prueba o captura: ejecuté npx tsc --noEmit correctamente. Comprobé una respuesta válida, una respuesta con formato inválido, el rechazo HTTP 401 y el fallo de conexión.
+
+Qué aprendí / decisión propia: aprendí a validar los datos externos antes de usarlos y a distinguir los tipos de error.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · GraphQL
 

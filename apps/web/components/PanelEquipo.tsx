@@ -10,16 +10,60 @@ import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo, listarEquipos } from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
+import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 
 type Props = { misionId: number; heroes: Heroe[] };
 type DatosEquipo = z.infer<typeof equipoSchema>;
+type ErrorSolicitud =
+  | { tipo: "formato"; mensaje: string }
+  | { tipo: "http"; status: number; mensaje: string }
+  | { tipo: "red"; mensaje: string }
+  | { tipo: "inesperado"; mensaje: string };
+
+// Separa un rechazo HTTP de un problema de red o una respuesta mal formada.
+function clasificarError(error: unknown): ErrorSolicitud {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number"
+  ) {
+    const mensaje = "mensaje" in error && typeof error.mensaje === "string"
+      ? error.mensaje
+      : error instanceof Error
+        ? error.message
+        : "La API rechazó la solicitud.";
+    return { tipo: "http", status: error.status, mensaje };
+  }
+
+  if (error instanceof SyntaxError) {
+    return { tipo: "formato", mensaje: "La respuesta de la API no contiene JSON válido." };
+  }
+
+  if (error instanceof TypeError) {
+    return { tipo: "red", mensaje: "No se pudo conectar con la API. Revisa la conexión." };
+  }
+
+  return {
+    tipo: "inesperado",
+    mensaje: error instanceof Error ? error.message : "Ocurrió un error inesperado.",
+  };
+}
+
+function tituloError(error: ErrorSolicitud): string {
+  if (error.tipo === "formato") return "Respuesta de formato inválido";
+  if (error.tipo === "http") return `La API respondió con HTTP ${error.status}`;
+  if (error.tipo === "red") return "Fallo de conexión";
+  return "No se pudo completar la operación";
+}
 
 // Permite seleccionar integrantes, validar el formulario y guardar el equipo.
 export function PanelEquipo({ misionId, heroes }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion, limpiarSiNoAutorizado } = useSesion();
-  const [errorServidor, setErrorServidor] = useState("");
-  const [resultado, setResultado] = useState<unknown>(null);
+  const [errorServidor, setErrorServidor] = useState<ErrorSolicitud | null>(null);
+  const [errorLista, setErrorLista] = useState<ErrorSolicitud | null>(null);
+  const [resultado, setResultado] = useState<Equipo | null>(null);
   const [equiposActualizados, setEquiposActualizados] = useState<unknown[] | null>(null);
   const integrantes = heroes.filter((heroe) => ids.includes(heroe.id));
 
@@ -42,7 +86,8 @@ export function PanelEquipo({ misionId, heroes }: Props) {
   async function enviar(datos: DatosEquipo) {
     if (!sesion) return;
 
-    setErrorServidor("");
+    setErrorServidor(null);
+    setErrorLista(null);
     setResultado(null);
     setEquiposActualizados(null);
 
@@ -61,20 +106,25 @@ export function PanelEquipo({ misionId, heroes }: Props) {
 
     try {
       const respuesta = await crearEquipo(sesion.token, validacion.data);
-      setResultado(respuesta);
+
+      // Valida el JSON recibido antes de permitir que la interfaz lo muestre como equipo.
+      const equipoInterpretado = interpretarEquipo(respuesta);
+      if (equipoInterpretado.ok) {
+        setResultado(equipoInterpretado.equipo);
+      } else {
+        setErrorServidor({ tipo: "formato", mensaje: equipoInterpretado.error });
+      }
 
       // Actualiza la lista con lo que confirma la API después de crear.
       try {
         setEquiposActualizados(await listarEquipos(sesion.token));
       } catch (errorConsulta) {
         limpiarSiNoAutorizado(errorConsulta);
-        setErrorServidor(
-          `El equipo se creó, pero no se pudo actualizar la lista: ${errorConsulta instanceof Error ? errorConsulta.message : "error de consulta"}`,
-        );
+        setErrorLista(clasificarError(errorConsulta));
       }
     } catch (errorRecibido) {
       limpiarSiNoAutorizado(errorRecibido);
-      setErrorServidor(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo guardar el equipo.");
+      setErrorServidor(clasificarError(errorRecibido));
     }
   }
 
@@ -134,7 +184,18 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           </p>
         )}
 
-        {errorServidor && <p role="alert">{errorServidor}</p>}
+        {errorServidor && (
+          <div role="alert">
+            <strong>{tituloError(errorServidor)}</strong>
+            <p>{errorServidor.mensaje}</p>
+          </div>
+        )}
+        {errorLista && (
+          <div role="alert">
+            <strong>{tituloError(errorLista)}</strong>
+            <p>El equipo pudo guardarse, pero no se actualizó la lista. {errorLista.mensaje}</p>
+          </div>
+        )}
         {resultado !== null && (
           <div role="status">
             <p>El equipo se guardó. Respuesta de la API:</p>
@@ -151,7 +212,7 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         <button type="submit" disabled={!sesion || isSubmitting}>
           {isSubmitting ? "Guardando equipo…" : "Guardar equipo"}
         </button>
-        {errorServidor && sesion && (
+        {errorServidor && errorServidor.tipo !== "formato" && sesion && (
           <button type="button" disabled={isSubmitting} onClick={() => reenviar()}>
             Reintentar
           </button>
