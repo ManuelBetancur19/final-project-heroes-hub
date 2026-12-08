@@ -170,10 +170,15 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: crear la aplicación base en Next.js, organizar sus rutas y registrar una decisión de arquitectura comparada con otra opción estudiada.
+
+Archivo y símbolo: apps/web/components/EnlaceHeroe.tsx (rutaHeroe, EnlaceHeroe); apps/web/app/catalogo/page.tsx; apps/web/app/heroes/[id]/page.tsx; archivos de carga, error y no encontrado; docs/decisiones-arquitectura.md.
+
+Prueba o captura: npm run build terminó correctamente. Confirmaste que /heroes/73 abre y permanece al recargar, y que el ID inválido muestra la página de no encontrado.
+
+Qué aprendí / decisión propia: elegí Next.js porque organizar las rutas en archivos me ayuda a conocer y ubicar mejor el código.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Arquitecturas de rendering
 
