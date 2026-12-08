@@ -25,7 +25,13 @@ const textos = {
 
 const alias = process.env.NEXO_ALIAS;
 const clave = process.env.NEXO_CLAVE;
-test.skip(!alias || !clave, "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.");
+
+test.describe("Recorrido completo de NEXO", () => {
+  // Omite el recorrido si no se configuraron credenciales de prueba.
+  test.skip(
+    !alias || !clave,
+    "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia."
+  );
 
 async function ingresar(page: Page) {
   await page.goto("/ingresar");
@@ -97,4 +103,5 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ p
     await page.getByRole("button", { name: textos.salir }).click();
     await expect(page.getByRole("link", { name: textos.ingresar })).toBeVisible();
   });
+});
 });

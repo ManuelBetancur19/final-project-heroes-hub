@@ -158,10 +158,15 @@ Pendiente: ninguno.
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: probar las reglas de equipoReducer con Vitest y mantener separadas las pruebas E2E de Playwright.
+
+Archivo y símbolo: tests/equipo.contrato.ts (probarReducer); tests/equipo.test.ts; vitest.config.ts; tests/e2e/recorrido.spec.ts.
+
+Prueba o captura: el resultado de npm test mostró 4 pruebas del reducer aprobadas. Después de separar Vitest y Playwright, confirmaste que todo quedó listo.
+
+Qué aprendí / decisión propia: aprendí a separar las pruebas unitarias de las E2E para que cada herramienta ejecute sus propios archivos.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Meta-frameworks
 
