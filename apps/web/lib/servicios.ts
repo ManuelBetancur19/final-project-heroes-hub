@@ -1,8 +1,6 @@
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { API_NEXO } from "./config";
 
-export type EntradaEquipo = { nombre: string; integrantes: number[] };
-
 export type PaginaHeroes = {
   count: number;
   next: string | null;
@@ -75,14 +73,3 @@ export function obtenerHeroe(id: number): Promise<Heroe> {
   return solicitarJSON<Heroe>(`${API_BASE}/heroes/${id}`);
 }
 
-// Guarda un equipo y envía la sesión en el encabezado de autorización.
-export function crearEquipo(token: string, datos: EntradaEquipo): Promise<unknown> {
-  return solicitarJSON<unknown>(`${API_BASE}/equipos`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(datos),
-  });
-}

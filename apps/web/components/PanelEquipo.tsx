@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo, type EntradaEquipo } from "../lib/servicios";
+import { crearEquipo, listarEquipos } from "../lib/operaciones";
 
 type Props = { misionId: number; heroes: Heroe[] };
 
@@ -17,10 +17,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [resultado, setResultado] = useState<unknown>(null);
+  const [equiposActualizados, setEquiposActualizados] = useState<unknown[] | null>(null);
 
   const integrantes = heroes.filter((heroe) => ids.includes(heroe.id));
 
-  async function guardar(datos: EntradaEquipo) {
+  async function guardar(datos: { nombre: string; integrantes: number[] }) {
     if (!sesion) return;
 
     setGuardando(true);
@@ -30,6 +31,14 @@ export function PanelEquipo({ misionId, heroes }: Props) {
     try {
       const respuesta = await crearEquipo(sesion.token, datos);
       setResultado(respuesta);
+      try {
+        // Confirma el cambio consultando nuevamente los equipos guardados.
+        setEquiposActualizados(await listarEquipos(sesion.token));
+      } catch (errorConsulta) {
+        setError(
+          `El equipo se creó, pero no se pudo actualizar la lista: ${errorConsulta instanceof Error ? errorConsulta.message : "error de consulta"}`,
+        );
+      }
     } catch (errorRecibido) {
       // El servicio conserva el mensaje que entrega la API.
       setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo guardar el equipo.");
@@ -96,6 +105,12 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           <div role="status">
             <p>El equipo se guardó. Respuesta de la API:</p>
             <pre>{JSON.stringify(resultado, null, 2)}</pre>
+          </div>
+        )}
+        {equiposActualizados !== null && (
+          <div>
+            <p>Lista de equipos actualizada desde la API:</p>
+            <pre>{JSON.stringify(equiposActualizados, null, 2)}</pre>
           </div>
         )}
 

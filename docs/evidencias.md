@@ -206,10 +206,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · REST API
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: implementar y conectar las operaciones para listar, consultar, crear, reemplazar, actualizar y eliminar equipos y asignaciones. Manejar errores HTTP y respuestas 204 sin cuerpo.
+
+Archivo y símbolo: apps/web/lib/operaciones.ts (12 métodos); apps/web/components/GestionOperaciones.tsx (gestión de equipos y asignaciones); apps/web/components/PanelEquipo.tsx (creación de equipos); apps/web/app/equipos/page.tsx.
+
+Prueba o captura: ejecuté npm run build y comprobé en la aplicación el flujo de listar, consultar, crear, editar y eliminar. Después de escribir, confirmé que las listas se actualizan.
+
+Qué aprendí / decisión propia: aprendí a conectar operaciones CRUD con la API y mantener la interfaz sincronizada con los datos confirmados por el servidor.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Autenticación y autorización
 
