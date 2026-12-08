@@ -254,10 +254,15 @@ Pendiente: ninguno.
 
 ## Módulo 5 · GraphQL
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: consultar y mostrar los datos de una misión con GraphQL, asignar un equipo con la mutación autenticada y actualizar la lista de asignaciones. Mostrar errores y permitir reintentar.
+
+Archivo y símbolo: apps/web/lib/consultas.ts (consultarMision, asignarEquipo); apps/web/app/formacion/[id]/page.tsx; apps/web/components/PanelEquipo.tsx.
+
+Prueba o captura: comprobé el flujo en la aplicación y ejecuté npx tsc --noEmit; todo funcionó correctamente.
+
+Qué aprendí / decisión propia: aprendí a separar las consultas GraphQL de la interfaz y a actualizar la lista después de asignar un equipo.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Reactividad y signals
 

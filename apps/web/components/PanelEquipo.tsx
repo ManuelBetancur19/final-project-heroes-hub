@@ -8,15 +8,17 @@ import type { z } from "zod";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo, listarEquipos } from "../lib/operaciones";
+import { crearEquipo, listarAsignaciones, listarEquipos } from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
 import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
+import { asignarEquipo, type AsignacionGraphQL } from "../lib/consultas";
 
 type Props = { misionId: number; heroes: Heroe[] };
 type DatosEquipo = z.infer<typeof equipoSchema>;
 type ErrorSolicitud =
   | { tipo: "formato"; mensaje: string }
   | { tipo: "http"; status: number; mensaje: string }
+  | { tipo: "graphql"; mensaje: string }
   | { tipo: "red"; mensaje: string }
   | { tipo: "inesperado"; mensaje: string };
 
@@ -36,6 +38,10 @@ function clasificarError(error: unknown): ErrorSolicitud {
     return { tipo: "http", status: error.status, mensaje };
   }
 
+  if (error instanceof Error && "tipo" in error && error.tipo === "graphql") {
+    return { tipo: "graphql", mensaje: error.message };
+  }
+
   if (error instanceof SyntaxError) {
     return { tipo: "formato", mensaje: "La respuesta de la API no contiene JSON válido." };
   }
@@ -53,6 +59,7 @@ function clasificarError(error: unknown): ErrorSolicitud {
 function tituloError(error: ErrorSolicitud): string {
   if (error.tipo === "formato") return "Respuesta de formato inválido";
   if (error.tipo === "http") return `La API respondió con HTTP ${error.status}`;
+  if (error.tipo === "graphql") return "Error de GraphQL";
   if (error.tipo === "red") return "Fallo de conexión";
   return "No se pudo completar la operación";
 }
@@ -65,6 +72,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
   const [errorLista, setErrorLista] = useState<ErrorSolicitud | null>(null);
   const [resultado, setResultado] = useState<Equipo | null>(null);
   const [equiposActualizados, setEquiposActualizados] = useState<unknown[] | null>(null);
+  const [asignacion, setAsignacion] = useState<AsignacionGraphQL | null>(null);
+  const [asignacionesActualizadas, setAsignacionesActualizadas] = useState<unknown[] | null>(null);
+  const [errorAsignacion, setErrorAsignacion] = useState<ErrorSolicitud | null>(null);
+  const [errorListaAsignaciones, setErrorListaAsignaciones] = useState<ErrorSolicitud | null>(null);
+  const [asignando, setAsignando] = useState(false);
   const integrantes = heroes.filter((heroe) => ids.includes(heroe.id));
 
   const {
@@ -130,6 +142,43 @@ export function PanelEquipo({ misionId, heroes }: Props) {
 
   function reenviar() {
     void handleSubmit(enviar)();
+  }
+
+  // Actualiza la lista después de una asignación o al reintentar su consulta.
+  async function actualizarListaAsignaciones() {
+    if (!sesion) return;
+
+    setErrorListaAsignaciones(null);
+    try {
+      setAsignacionesActualizadas(await listarAsignaciones(sesion.token));
+    } catch (errorConsulta) {
+      limpiarSiNoAutorizado(errorConsulta);
+      setErrorListaAsignaciones(clasificarError(errorConsulta));
+    }
+  }
+
+  // Asigna el equipo guardado a la misión y después vuelve a consultar la lista.
+  async function asignar() {
+    if (!sesion || !resultado) return;
+
+    setAsignando(true);
+    setErrorAsignacion(null);
+    setErrorListaAsignaciones(null);
+    setAsignacion(null);
+
+    try {
+      const respuesta = await asignarEquipo(sesion.token, {
+        equipoId: resultado.id,
+        misionId,
+      });
+      setAsignacion(respuesta);
+      await actualizarListaAsignaciones();
+    } catch (errorRecibido) {
+      limpiarSiNoAutorizado(errorRecibido);
+      setErrorAsignacion(clasificarError(errorRecibido));
+    } finally {
+      setAsignando(false);
+    }
   }
 
   return (
@@ -206,6 +255,44 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           <div>
             <p>Lista de equipos actualizada desde la API:</p>
             <pre>{JSON.stringify(equiposActualizados, null, 2)}</pre>
+          </div>
+        )}
+
+        {resultado && sesion && (
+          <button type="button" onClick={() => void asignar()} disabled={asignando}>
+            {asignando ? "Asignando equipo…" : "Asignar a esta misión"}
+          </button>
+        )}
+        {errorAsignacion && (
+          <div role="alert">
+            <strong>{tituloError(errorAsignacion)}</strong>
+            <p>{errorAsignacion.mensaje}</p>
+            {sesion && (
+              <button type="button" onClick={() => void asignar()} disabled={asignando}>
+                Reintentar asignación
+              </button>
+            )}
+          </div>
+        )}
+        {errorListaAsignaciones && (
+          <div role="alert">
+            <strong>{tituloError(errorListaAsignaciones)}</strong>
+            <p>La asignación se guardó, pero no se pudo actualizar la lista. {errorListaAsignaciones.mensaje}</p>
+            <button type="button" onClick={() => void actualizarListaAsignaciones()} disabled={asignando}>
+              Reintentar consulta
+            </button>
+          </div>
+        )}
+        {asignacion && (
+          <div role="status">
+            <p>Equipo asignado correctamente:</p>
+            <pre>{JSON.stringify(asignacion, null, 2)}</pre>
+          </div>
+        )}
+        {asignacionesActualizadas !== null && (
+          <div>
+            <p>Lista de asignaciones actualizada desde la API:</p>
+            <pre>{JSON.stringify(asignacionesActualizadas, null, 2)}</pre>
           </div>
         )}
 
