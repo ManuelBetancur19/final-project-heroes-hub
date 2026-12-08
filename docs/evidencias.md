@@ -314,10 +314,15 @@ Pendiente: ninguno.
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: configurar un workflow que ejecute las comprobaciones del proyecto y condicionar la promoción a producción a que pase el check de GitHub Actions.
+
+Archivo y símbolo: .github/workflows/ci.yml (workflow Calidad continua, job verificar); apps/web/.gitignore y apps/web/.env.example (archivo de entorno disponible para el build de Next.js).
+
+Prueba o captura: GitHub Actions mostró una ejecución roja cuando faltaba .env.example y una verde después de corregirlo. Vercel muestra el despliegue de main como Ready en Production y el check verificar agregado en Deployment Checks.
+
+Qué aprendí / decisión propia: aprendí que un error en un paso del workflow detiene los pasos siguientes y que Vercel puede esperar un check de GitHub antes de promover un despliegue a producción.
+
+Pendiente: confirmar en el próximo despliegue de producción que Vercel espera el check antes de promoverlo.
 
 ## Módulo 6 · Despliegue en producción
 
