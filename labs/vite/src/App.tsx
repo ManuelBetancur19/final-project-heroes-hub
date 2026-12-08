@@ -4,6 +4,12 @@ import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import {
+  calcularPotencia,
+  cargarModuloPotencia,
+  mediaJavaScript,
+  type ModuloPotencia,
+} from "./calcularPotencia";
 import { EstadoCatalogo } from "./components/estadoCatalogo/estadoCatalogo";
 import { TarjetaHeroe } from "./components/tarjetaHero/TarjetaHero";
 import { useCatalogoContext } from "./contexts/CatalogoContext";
@@ -25,6 +31,15 @@ function leerFiltrosDeUrl() {
 }
 
 export function App() {
+  // Guarda el export WASM cuando termina de cargar; mientras tanto se usa JS.
+  const [moduloPotencia, setModuloPotencia] = useState<ModuloPotencia | null>(null);
+  const [estadoWasm, setEstadoWasm] = useState<"cargando" | "wasm" | "fallback">("cargando");
+  const [errorWasm, setErrorWasm] = useState("");
+  const [mediciones, setMediciones] = useState<{
+    javascriptMs: number;
+    wasmMs: number | null;
+  } | null>(null);
+
   // Inicializa los filtros a partir de la URL actual.
   const [filtros, setFiltros] = useState(leerFiltrosDeUrl);
 
@@ -65,6 +80,33 @@ export function App() {
     dispatchEquipo,
   } = useCatalogoContext();
 
+  // Carga WASM una vez y conserva el fallback si la descarga o compilación falla.
+  useEffect(() => {
+    let componenteActivo = true;
+
+    cargarModuloPotencia()
+      .then((modulo) => {
+        if (!componenteActivo) return;
+        setModuloPotencia(modulo);
+        setEstadoWasm("wasm");
+        setErrorWasm("");
+      })
+      .catch((error: unknown) => {
+        if (!componenteActivo) return;
+        setModuloPotencia(null);
+        setEstadoWasm("fallback");
+        setErrorWasm(
+          error instanceof Error
+            ? `${error.message} Se usará el cálculo de JavaScript.`
+            : "No se pudo cargar WASM. Se usará el cálculo de JavaScript.",
+        );
+      });
+
+    return () => {
+      componenteActivo = false;
+    };
+  }, []);
+
   // Calcula la etiqueta de la misión.
   const etiqueta = etiquetaMision(MISION_ACTUAL);
 
@@ -73,6 +115,11 @@ export function App() {
 
   // Calcula el resumen del equipo actual.
   const resumen = resumirEquipo(equipo);
+  const potenciaJavaScript = calcularPotencia(equipo, mediaJavaScript);
+  const potenciaWasm = moduloPotencia
+    ? calcularPotencia(equipo, moduloPotencia.media)
+    : null;
+  const potencia = potenciaWasm ?? potenciaJavaScript;
 
   // Filtra primero por nombre y luego por rol si se eligió uno.
   const heroesPorNombre = filtrarHeroes(heroes, filtros.nombre);
@@ -120,6 +167,42 @@ export function App() {
     if (heroe) {
       setHeroeSeleccionado(heroe);
     }
+  };
+
+  // Fuerza una petición a una ruta inexistente para comprobar el fallback.
+  const probarCargaFallida = async () => {
+    setErrorWasm("");
+
+    try {
+      await cargarModuloPotencia("/potencia-no-disponible.wasm");
+      setErrorWasm("La ruta de prueba existe; no se activó el fallback.");
+    } catch (error: unknown) {
+      setModuloPotencia(null);
+      setEstadoWasm("fallback");
+      setErrorWasm(
+        error instanceof Error
+          ? `Carga fallida comprobada: ${error.message}. Se usa JavaScript.`
+          : "Carga fallida comprobada. Se usa JavaScript.",
+      );
+    }
+  };
+
+  // Mide por separado el cálculo JS y WASM para el equipo actual.
+  const medirCalculos = () => {
+    const inicioJavaScript = performance.now();
+    calcularPotencia(equipo, mediaJavaScript);
+    const javascriptMs = performance.now() - inicioJavaScript;
+
+    if (!moduloPotencia) {
+      setMediciones({ javascriptMs, wasmMs: null });
+      return;
+    }
+
+    const inicioWasm = performance.now();
+    calcularPotencia(equipo, moduloPotencia.media);
+    const wasmMs = performance.now() - inicioWasm;
+
+    setMediciones({ javascriptMs, wasmMs });
   };
 
   return (
@@ -173,8 +256,47 @@ export function App() {
           <section aria-labelledby="equipo-titulo">
             <h2 id="equipo-titulo">Equipo</h2>
             <p>Coste: {resumen.coste} créditos</p>
-            <p>Potencia: {resumen.potencia}</p>
+            <p>Potencia: {potencia}</p>
             <p>Roles: {resumen.roles.join(", ") || "Ninguno"}</p>
+            <section className="estado-wasm" aria-labelledby="titulo-wasm">
+              <h3 id="titulo-wasm">Cálculo de potencia</h3>
+              <p>
+                Método activo: {estadoWasm === "cargando" ? "JavaScript mientras carga WASM" : estadoWasm === "wasm" ? "WebAssembly" : "JavaScript fallback"}
+              </p>
+              {moduloPotencia && (
+                <>
+                  <p>
+                    Paridad JS/WASM: {potenciaJavaScript === potenciaWasm ? "coincide" : "revisar"}
+                  </p>
+                  <p>Descarga y compilación: {moduloPotencia.duracionCargaMs.toFixed(2)} ms</p>
+                  <p>
+                    Bytes reportados por HTTP: {moduloPotencia.bytesTransferencia ?? "no informado"}
+                  </p>
+                </>
+              )}
+              <p>
+                Las mediciones dependen del tamaño del equipo; WASM no se asume más rápido.
+              </p>
+              <button
+                type="button"
+                onClick={medirCalculos}
+                disabled={estadoWasm === "cargando"}
+              >
+                Medir cálculo JS y WASM
+              </button>
+              {mediciones && (
+                <p role="status">
+                  Cálculo actual: JavaScript {mediciones.javascriptMs.toFixed(4)} ms
+                  {mediciones.wasmMs === null
+                    ? " · WASM no disponible; se midió el fallback."
+                    : ` · WASM ${mediciones.wasmMs.toFixed(4)} ms.`}
+                </p>
+              )}
+              {errorWasm && <p role="alert">{errorWasm}</p>}
+              <button type="button" onClick={() => void probarCargaFallida()}>
+                Probar carga fallida y fallback
+              </button>
+            </section>
 
             {/* Cada botón retira el héroe del equipo mediante el reducer. */}
             {equipo.map((heroe) => (

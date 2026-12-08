@@ -266,17 +266,27 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar Signals para derivar el presupuesto disponible y la potencia, permitir reclutar y retirar héroes, y comparar las actualizaciones con React.
+
+Archivo y símbolo: labs/signals/src/presupuesto.ts (crearPresupuesto); labs/signals/src/App.tsx (PanelSignals, PanelReact).
+
+Prueba o captura: comprobé los controles de reclutar y retirar. El saldo, la potencia y los contadores de renders se actualizan en ambos paneles.
+
+Qué aprendí / decisión propia: aprendí a derivar valores con computed sin sincronizarlos con useEffect. Signals resulta útil para valores derivados; Context y reducer, para compartir el equipo entre vistas.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: calcular la potencia del equipo con WebAssembly y JavaScript usando la misma fórmula, redondear al final y conservar un fallback si falla la carga de WASM.
+
+Archivo y símbolo: wasm/potencia.wat (media); labs/vite/public/potencia.wasm; labs/vite/src/calcularPotencia.ts; integración en labs/vite/src/App.tsx.
+
+Prueba o captura: instalé wabt, compilé el WAT y ejecuté npm run build. Comprobé la paridad para estadísticas cero, decimales y el ejemplo 60, 61, 61. En el navegador probé la carga WASM y el fallback JavaScript cuando la carga falla.
+
+Qué aprendí / decisión propia: aprendí a usar WASM para calcular la media sin redondear y a comparar su resultado y su tiempo de carga con JavaScript, sin asumir que WASM siempre es más rápido.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · Performance web
 
