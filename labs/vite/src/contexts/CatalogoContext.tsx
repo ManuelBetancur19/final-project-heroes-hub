@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { equipoReducer, type Accion } from "../../../../packages/dominio/equipoReducer";
+import { normalizarIds } from "../../../../packages/dominio/normalizarIds";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 import { useCatalogo } from "../hooks/useCatalogo";
 
@@ -41,17 +42,8 @@ function leerIdsEquipo(): number[] {
     const guardados = window.localStorage.getItem(EQUIPO_STORAGE_KEY);
     const datos: unknown = guardados ? JSON.parse(guardados) : [];
 
-    if (!Array.isArray(datos)) {
-      return [];
-    }
-
-    // Descarta valores inválidos, IDs repetidos y miembros por encima del límite.
-    const idsValidos = datos.filter(
-      (id): id is number =>
-        typeof id === "number" && Number.isInteger(id) && id > 0
-    );
-
-    return [...new Set(idsValidos)].slice(0, 4);
+    // Valida la selección importada y conserva el máximo de cuatro integrantes.
+    return normalizarIds(datos).slice(0, 4);
   } catch {
     return [];
   }

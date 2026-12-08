@@ -302,10 +302,15 @@ Pendiente: ninguno.
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: revisar propuestas de IA, validar una selección importada con una función propia y documentar tres usos, las pruebas y una sugerencia rechazada.
+
+Archivo y símbolo: packages/dominio/normalizarIds.ts (normalizarIds); labs/vite/src/contexts/CatalogoContext.tsx (lectura y validación de IDs guardados); tests/normalizarIds.test.ts; docs/ia.md (registro de usos, revisión y propuesta rechazada).
+
+Prueba o captura: el editor del taller mostró «Pruebas superadas» en tres grupos. `npx vitest run` pasó 8 pruebas y `npm run typecheck` terminó correctamente. En Edge guardé `[2,"2",0,-3,1.5,true,2,9]` en la selección local y recargué: la app conservó dos héroes, correspondientes a los IDs válidos 2 y 9.
+
+Qué aprendí / decisión propia: aprendí a revisar las sugerencias de IA contra el contrato y a comprobarlas con casos límite antes de integrarlas. Rechacé `map(Number).filter(Boolean)` porque convierte strings y booleanos, y no elimina negativos, decimales ni duplicados.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · CI/CD y DevOps
 
