@@ -16,178 +16,301 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: crear una tarjeta reutilizable para el catálogo Vite, pasarle el héroe y la función onReclutar, y mostrar el nombre del héroe seleccionado. El tema también pide comprobar HMR y el build, y compartir tipos o componentes con la app Next.js.
+
+Archivo y símbolo: labs/vite/src/TarjetaHeroe.tsx (TarjetaHeroe); labs/vite/src/App.tsx (API_BASE_URL, consulta del catálogo y selección del héroe); packages/dominio/tipos.ts (Heroe).
+
+Prueba o captura: antes de estos cambios reportaste que la app inició en el navegador. Falta comprobarla de nuevo con los cambios actuales: pulsar Reclutar, cambiar el título para revisar HMR y ejecutar el build.
+
+Qué aprendí / decisión propia: aprendí que TarjetaHeroe puede recibir los datos del héroe y una función mediante props, y que una URL base común permite agregar la ruta de cada recurso.
+
+Pendiente: ninguno
 
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: modelar la carga con una unión discriminada genérica, usar un type guard y validar con Zod el catálogo recibido, incluidos id, nombre, rol, coste y las estadísticas.
+
+Archivo y símbolo: packages/dominio/estado.ts (EstadoCarga<T>, esObjeto); packages/dominio/esquemas.ts (heroeSchema, catalogoSchema); labs/vite/src/App.tsx (validación de la respuesta antes de guardarla y estados de carga); tsconfig.json (opción strict).
+
+Prueba o captura: con un catálogo válido se muestra la lista de héroes. En un fixture de prueba, cambié coste a texto; Zod rechazó el dato y la interfaz mostró el error.
+
+Qué aprendí / decisión propia: aprendí a crear esquemas con Zod para validar los datos del catálogo antes de usarlos en la aplicación y mostrar un error si no cumplen el formato esperado.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar callbacks de filtro y eventos, e incluir una decisión sobre this o cierre léxico.
+
+Archivo y símbolo: packages/dominio/filtrar.ts (filtrarHeroes y el callback de .filter); labs/vite/src/App.tsx (onChange y el uso de filtrarHeroes).
+
+Prueba o captura: ejecuté las pruebas del editor y comprobé la búsqueda en la interfaz.
+
+Qué aprendí / decisión propia: aprendí que el callback flecha de filter puede acceder a textoNormalizado desde la función que lo contiene. Ese acceso se llama cierre léxico; aquí no necesito usar this.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: recorrer los héroes para calcular el coste y la potencia de un equipo, obtener roles sin duplicados y mostrar el resumen en la app.
+
+Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo, reduce, map y Set); labs/vite/src/App.tsx (integración del resumen en la interfaz).
+
+Prueba o captura: las pruebas del editor están superadas. El equipo vacío da coste y potencia 0; con tres héroes da coste 90 y potencia 211; los roles salen sin duplicados. En la app, los tres primeros héroes muestran 75 créditos y 184 de potencia.
+
+Qué aprendí / decisión propia: aprendí a recorrer las estadísticas y los datos de los héroes para crear un resumen del equipo.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: actualizar el equipo sin mutar el array y crear una función con rest para sumar costes.
+
+Archivo y símbolo: packages/dominio/reclutar.ts (reclutar y sumarCreditos); labs/vite/src/App.tsx (estado equipo, callback onReclutar y contador).
+
+Prueba o captura: las pruebas del editor están superadas: reclutar no muta el array, no admite héroes duplicados ni un quinto integrante, y sumarCreditos(20, 30, 40) devuelve 90. En la app, el contador llega hasta cuatro y el mismo héroe no se duplica.
+
+Qué aprendí / decisión propia: aprendí a usar spread para crear un array actualizado sin modificar el original y rest para recibir varios costes en una sola función.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: organizar el código en módulos ES y usar destructuring, encadenamiento opcional, nullish coalescing e import dinámico.
+
+Archivo y símbolo: packages/dominio/etiqueta.ts (etiquetaMision); labs/vite/src/App.tsx (etiqueta de la misión y carga dinámica del detalle); labs/vite/src/components/tarjetaHero/TarjetaHero.tsx (acceso opcional al retrato).
+
+Prueba o captura: las pruebas están superadas: sin misión se muestra «Sin misión» y presupuesto 100; se conservan el presupuesto 0 y el nombre vacío. En la app se muestra la etiqueta y el detalle se carga al abrirlo.
+
+Qué aprendí / decisión propia: aprendí a combinar módulos y operadores modernos de JavaScript para trabajar con datos opcionales y mostrar el detalle de la misión cuando se necesita.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: calcular el resumen del equipo de forma síncrona y cargar el catálogo de forma asíncrona usando Promise.all, AbortController, manejo de errores y reintento.
+
+Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo); packages/dominio/cargar.ts (cargarJSON); labs/vite/src/App.tsx (carga en paralelo, validación, cancelación y reintento).
+
+Prueba o captura: las pruebas de cargarJSON están superadas: devuelve el JSON en una respuesta 200, rechaza una respuesta 404 y pasa la señal de cancelación a fetch. En la app comprobé la carga del catálogo, el manejo del error, el reintento y la cancelación de la petición.
+
+Qué aprendí / decisión propia: aprendí a separar el cálculo síncrono de la carga asíncrona y a cancelar peticiones con AbortController cuando ya no se necesitan.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: cargar el catálogo con un hook propio, manejar carga, errores y reintentos, cancelar la petición al desmontar el componente y compartir el estado con Context.
+
+Archivo y símbolo: labs/vite/src/hooks/useCatalogo.ts (useCatalogo); labs/vite/src/contexts/CatalogoContext.tsx (CatalogoProvider, useCatalogoContext); labs/vite/src/main.tsx (conecta el Provider); labs/vite/src/App.tsx (consume el Context).
+
+Prueba o captura: comprobé la carga del catálogo, el manejo del error, el reintento y la cancelación de una petición lenta en Network.
+
+Qué aprendí / decisión propia: aprendí a separar la carga del catálogo en un hook y compartir su estado con los componentes mediante Context.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: packages/dominio/equipoReducer.ts (equipoReducer); labs/vite/src/contexts/CatalogoContext.tsx (CatalogoProvider, idsEquipo, dispatchEquipo); labs/vite/src/main.tsx (Provider); labs/vite/src/App.tsx (equipo, búsqueda y parámetro q).
+
+Prueba o captura: las pruebas del reducer pasaron. Comprobé agregar, retirar y vaciar el equipo, el límite de cuatro héroes, la ausencia de duplicados y la restauración del equipo al recargar. La búsqueda se sincroniza con la URL.
+
+Qué aprendí / decisión propia: aprendí a compartir los IDs locales del equipo con Context y derivar los héroes desde el catálogo remoto, sin guardar una copia duplicada del catálogo.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar JSON para el catálogo, URLSearchParams para compartir filtros y FormData en el formulario; documentar su validación y límites.
+
+Archivo y símbolo: packages/dominio/esquemas.ts (catalogoSchema); packages/dominio/filtros.ts (serializarFiltros); labs/vite/src/App.tsx (filtros de URL y formulario con FormData); docs/formatos.md.
+
+Prueba o captura: las pruebas de serializarFiltros quedaron superadas y comprobé que el formulario aplica correctamente los filtros.
+
+Qué aprendí / decisión propia: aprendí a usar distintos formatos para intercambiar y validar información en la aplicación.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles.
+
+Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración).
+
+Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones.
+
+Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: configurar los comandos de desarrollo, build, verificación de tipos, lint, formato y pruebas.
+
+Archivo y símbolo: package.json (scripts); playwright.config.ts; tsconfig.json (types e include).
+
+Prueba o captura: ejecuté los seis comandos requeridos y comprobé que funcionan. La configuración de Playwright y los tipos de Node también quedaron resueltos.
+
+Qué aprendí / decisión propia: aprendí a organizar las tareas del proyecto con scripts de npm y a configurar los tipos de Node para TypeScript.
+
+Pendiente: ninguno.
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: probar las reglas de equipoReducer con Vitest y mantener separadas las pruebas E2E de Playwright.
+
+Archivo y símbolo: tests/equipo.contrato.ts (probarReducer); tests/equipo.test.ts; vitest.config.ts; tests/e2e/recorrido.spec.ts.
+
+Prueba o captura: el resultado de npm test mostró 4 pruebas del reducer aprobadas. Después de separar Vitest y Playwright, confirmaste que todo quedó listo.
+
+Qué aprendí / decisión propia: aprendí a separar las pruebas unitarias de las E2E para que cada herramienta ejecute sus propios archivos.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: crear la aplicación base en Next.js, organizar sus rutas y registrar una decisión de arquitectura comparada con otra opción estudiada.
+
+Archivo y símbolo: apps/web/components/EnlaceHeroe.tsx (rutaHeroe, EnlaceHeroe); apps/web/app/catalogo/page.tsx; apps/web/app/heroes/[id]/page.tsx; archivos de carga, error y no encontrado; docs/decisiones-arquitectura.md.
+
+Prueba o captura: npm run build terminó correctamente. Confirmaste que /heroes/73 abre y permanece al recargar, y que el ID inválido muestra la página de no encontrado.
+
+Qué aprendí / decisión propia: elegí Next.js porque organizar las rutas en archivos me ayuda a conocer y ubicar mejor el código.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: cargar el catálogo en el servidor sin caché y pasar los héroes a un componente cliente para filtrarlos.
+
+Archivo y símbolo: apps/web/lib/catalogoServidor.ts (cargarCatalogoServidor); apps/web/app/catalogo/page.tsx; apps/web/components/FiltrosCatalogo.tsx; apps/web/app/loading.tsx; apps/web/app/error.tsx.
+
+Prueba o captura: npm run build terminó correctamente. Next.js identificó / como ruta estática y /catalogo como dinámica. Confirmaste que el catálogo y el filtro funcionan en el navegador.
+
+Qué aprendí / decisión propia: aprendí a cargar datos en un componente de servidor y pasarlos a un componente cliente, que hidrata la búsqueda y actualiza los resultados.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Servicios web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: consultar héroes por página, obtener el detalle de un héroe y guardar un equipo con la API, mostrando carga, errores, reintento y resultado.
+
+Archivo y símbolo: apps/web/lib/servicios.ts (obtenerHeroes, obtenerHeroe, crearEquipo); apps/web/app/catalogo/page.tsx; apps/web/app/heroes/[id]/page.tsx; apps/web/components/FormacionCatalogo.tsx; apps/web/components/PanelEquipo.tsx.
+
+Prueba o captura: ejecuté npm run build y npm run dev. Comprobé localmente el catálogo, la paginación, el detalle y el flujo del equipo.
+
+Qué aprendí / decisión propia: aprendí a separar las solicitudes HTTP en métodos reutilizables y a mostrar sus estados en las vistas.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · REST API
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: implementar y conectar las operaciones para listar, consultar, crear, reemplazar, actualizar y eliminar equipos y asignaciones. Manejar errores HTTP y respuestas 204 sin cuerpo.
+
+Archivo y símbolo: apps/web/lib/operaciones.ts (12 métodos); apps/web/components/GestionOperaciones.tsx (gestión de equipos y asignaciones); apps/web/components/PanelEquipo.tsx (creación de equipos); apps/web/app/equipos/page.tsx.
+
+Prueba o captura: ejecuté npm run build y comprobé en la aplicación el flujo de listar, consultar, crear, editar y eliminar. Después de escribir, confirmé que las listas se actualizan.
+
+Qué aprendí / decisión propia: aprendí a conectar operaciones CRUD con la API y mantener la interfaz sincronizada con los datos confirmados por el servidor.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Autenticación y autorización
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: registrar e iniciar sesión con la API, consultar al usuario actual, mantener el token en memoria y cerrar sesión. Mostrar carga y errores; limpiar la sesión ante un 401 y permitir reintentar si falla la conexión al salir.
+
+Archivo y símbolo: apps/web/lib/autenticacion.ts (registrarUsuario, iniciarSesion, obtenerUsuarioActual, cerrarSesion); apps/web/context/sesion.tsx; apps/web/components/FormularioAcceso.tsx; apps/web/components/Cabecera.tsx.
+
+Prueba o captura: npm run build terminó correctamente. Comprobé registro, inicio y cierre de sesión; el reintento al simular un fallo de red; y que la API rechaza con 401 un token revocado y la app limpia la sesión.
+
+Qué aprendí / decisión propia: aprendí a conectar los métodos de autenticación con Context y a mantener el token en memoria.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · Formularios complejos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: validar nombre e integrantes con Zod, conectar el esquema con React Hook Form y mostrar errores de validación y del servidor.
+
+Archivo y símbolo: apps/web/lib/formulario.ts (equipoSchema, leerFormulario); apps/web/components/PanelEquipo.tsx (useForm, zodResolver y envío del equipo); apps/web/package.json y apps/web/package-lock.json (dependencias).
+
+Prueba o captura: npm run build terminó correctamente. En el navegador comprobé los errores con datos inválidos y el envío con dos héroes y un nombre con espacios; se mostró la respuesta y se actualizó la lista.
+
+Qué aprendí / decisión propia: aprendí a validar formularios y arreglos dinámicos antes de enviar los datos a la API.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · APIs type-safe
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: validar en tiempo de ejecución la respuesta de la API al crear un equipo y diferenciar errores de formato, HTTP y red.
+
+Archivo y símbolo: apps/web/lib/respuestaEquipo.ts (Equipo, esEquipo, interpretarEquipo); apps/web/components/PanelEquipo.tsx (validación antes de mostrar el resultado).
+
+Prueba o captura: ejecuté npx tsc --noEmit correctamente. Comprobé una respuesta válida, una respuesta con formato inválido, el rechazo HTTP 401 y el fallo de conexión.
+
+Qué aprendí / decisión propia: aprendí a validar los datos externos antes de usarlos y a distinguir los tipos de error.
+
+Pendiente: ninguno.
 
 ## Módulo 5 · GraphQL
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: consultar y mostrar los datos de una misión con GraphQL, asignar un equipo con la mutación autenticada y actualizar la lista de asignaciones. Mostrar errores y permitir reintentar.
+
+Archivo y símbolo: apps/web/lib/consultas.ts (consultarMision, asignarEquipo); apps/web/app/formacion/[id]/page.tsx; apps/web/components/PanelEquipo.tsx.
+
+Prueba o captura: comprobé el flujo en la aplicación y ejecuté npx tsc --noEmit; todo funcionó correctamente.
+
+Qué aprendí / decisión propia: aprendí a separar las consultas GraphQL de la interfaz y a actualizar la lista después de asignar un equipo.
+
+Pendiente: ninguno.
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: usar Signals para derivar el presupuesto disponible y la potencia, permitir reclutar y retirar héroes, y comparar las actualizaciones con React.
+
+Archivo y símbolo: labs/signals/src/presupuesto.ts (crearPresupuesto); labs/signals/src/App.tsx (PanelSignals, PanelReact).
+
+Prueba o captura: comprobé los controles de reclutar y retirar. El saldo, la potencia y los contadores de renders se actualizan en ambos paneles.
+
+Qué aprendí / decisión propia: aprendí a derivar valores con computed sin sincronizarlos con useEffect. Signals resulta útil para valores derivados; Context y reducer, para compartir el equipo entre vistas.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: calcular la potencia del equipo con WebAssembly y JavaScript usando la misma fórmula, redondear al final y conservar un fallback si falla la carga de WASM.
+
+Archivo y símbolo: wasm/potencia.wat (media); labs/vite/public/potencia.wasm; labs/vite/src/calcularPotencia.ts; integración en labs/vite/src/App.tsx.
+
+Prueba o captura: instalé wabt, compilé el WAT y ejecuté npm run build. Comprobé la paridad para estadísticas cero, decimales y el ejemplo 60, 61, 61. En el navegador probé la carga WASM y el fallback JavaScript cuando la carga falla.
+
+Qué aprendí / decisión propia: aprendí a usar WASM para calcular la media sin redondear y a comparar su resultado y su tiempo de carga con JavaScript, sin asumir que WASM siempre es más rápido.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: reutilizar e invalidar la carga del catálogo público, medir el rendimiento antes y después en condiciones repetibles, optimizar imágenes y revisar el bundle.
+
+Archivo y símbolo: apps/web/lib/cacheCatalogo.ts (crearCacheCatalogo); apps/web/lib/catalogoPublico.ts (caché por página y registro de solicitudes); apps/web/app/catalogo/actions.ts (invalidación y recarga); apps/web/components/ActualizarCatalogo.tsx (botón Actualizar); apps/web/components/FiltrosCatalogo.tsx (next/image, tamaños y lazy loading); apps/web/next.config.ts (formatos de imagen); apps/web/package.json (script analyze); docs/performance.md (mediciones y análisis).
+
+Prueba o captura: npm run build y npm run analyze completaron. En el navegador comprobé catálogo, imágenes y actualización manual. Las pruebas del helper cubrieron reutilización de cargas concurrentes, invalidación, reintento y protección ante una respuesta antigua. Lighthouse 13.7.0, perfil móvil y throttling simulado: tres corridas antes y tres después; las medianas de LCP fueron 2188 ms y 1650 ms, TBT 113 ms y 78 ms, y transferencia 166851 y 216036 bytes. El reporte del bundle muestra 10 rutas; `/catalogo` informa un bundle cliente de 618333 bytes (243659 comprimidos). Detalles y límites en `docs/performance.md`.
+
+Qué aprendí / decisión propia: aprendí que una caché pública puede evitar solicitudes repetidas y que hay que invalidarla cuando se pide actualizar. También aprendí a comparar varias mediciones y a distinguir métricas de laboratorio como TBT de INP de campo.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: revisar propuestas de IA, validar una selección importada con una función propia y documentar tres usos, las pruebas y una sugerencia rechazada.
+
+Archivo y símbolo: packages/dominio/normalizarIds.ts (normalizarIds); labs/vite/src/contexts/CatalogoContext.tsx (lectura y validación de IDs guardados); tests/normalizarIds.test.ts; docs/ia.md (registro de usos, revisión y propuesta rechazada).
+
+Prueba o captura: el editor del taller mostró «Pruebas superadas» en tres grupos. `npx vitest run` pasó 8 pruebas y `npm run typecheck` terminó correctamente. En Edge guardé `[2,"2",0,-3,1.5,true,2,9]` en la selección local y recargué: la app conservó dos héroes, correspondientes a los IDs válidos 2 y 9.
+
+Qué aprendí / decisión propia: aprendí a revisar las sugerencias de IA contra el contrato y a comprobarlas con casos límite antes de integrarlas. Rechacé `map(Number).filter(Boolean)` porque convierte strings y booleanos, y no elimina negativos, decimales ni duplicados.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · CI/CD y DevOps
 

@@ -1,0 +1,65 @@
+name: Calidad continua
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+            labs/signals/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar lint
+        run: npm run lint
+
+      - name: Comprobar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test -- --run
+
+      - name: Crear build principal
+        run: npm run build
+
+      - name: Instalar dependencias de Next.js
+        run: npm ci
+        working-directory: apps/web
+
+      - name: Revisar lint de Next.js
+        run: npm run lint
+        working-directory: apps/web
+
+      - name: Crear entorno de ejemplo para Next.js
+        run: cp .env.example .env.local
+        working-directory: apps/web
+
+      - name: Crear build de Next.js
+        run: npm run build
+        working-directory: apps/web
+
+      - name: Instalar dependencias del laboratorio Signals
+        run: npm ci
+        working-directory: labs/signals
+
+      - name: Comprobar tipos de Signals
+        run: npm run typecheck
+        working-directory: labs/signals
+
+      - name: Crear build de Signals
+        run: npm run build
+        working-directory: labs/signals
