@@ -12,19 +12,19 @@
 
 Se midió la ruta `/catalogo` sobre el build de producción, con Lighthouse 13.7.0, perfil móvil, throttling simulado y solo la categoría Performance. Se hicieron tres corridas antes y tres después, con los mismos parámetros. Los archivos JSON originales quedaron en la carpeta temporal local `C:/Users/manue/AppData/Local/Temp/nexo-{before,after}-{1,2,3}.json`.
 
-| Versión | Corrida | Performance | LCP (ms) | CLS | TBT (ms) | TTFB (ms) | Transferencia (bytes) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Antes | 1 | 97 | 2265.827 | 0.0574 | 93 | 159 | 166851 |
-| Antes | 2 | 98 | 2166.298 | 0 | 113 | 16 | 166850 |
-| Antes | 3 | 98 | 2188.018 | 0 | 130 | 16 | 166852 |
-| Después | 1 | 96 | 1824.900 | 0 | 78 | 22 | 216037 |
-| Después | 2 | 100 | 1366.714 | 0 | 66.5 | 20 | 216036 |
-| Después | 3 | 99 | 1650.382 | 0 | 135.809 | 15 | 216036 |
+| Versión | Corrida | Performance | LCP (ms) |    CLS | TBT (ms) | TTFB (ms) | Transferencia (bytes) |
+| ------- | ------: | ----------: | -------: | -----: | -------: | --------: | --------------------: |
+| Antes   |       1 |          97 | 2265.827 | 0.0574 |       93 |       159 |                166851 |
+| Antes   |       2 |          98 | 2166.298 |      0 |      113 |        16 |                166850 |
+| Antes   |       3 |          98 | 2188.018 |      0 |      130 |        16 |                166852 |
+| Después |       1 |          96 | 1824.900 |      0 |       78 |        22 |                216037 |
+| Después |       2 |         100 | 1366.714 |      0 |     66.5 |        20 |                216036 |
+| Después |       3 |          99 | 1650.382 |      0 |  135.809 |        15 |                216036 |
 
 | Mediana | Performance | LCP (ms) | CLS | TBT (ms) | TTFB (ms) | Transferencia (bytes) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Antes | 98 | 2188.018 | 0 | 113 | 16 | 166851 |
-| Después | 99 | 1650.382 | 0 | 78 | 20 | 216036 |
+| ------- | ----------: | -------: | --: | -------: | --------: | --------------------: |
+| Antes   |          98 | 2188.018 |   0 |      113 |        16 |                166851 |
+| Después |          99 | 1650.382 |   0 |       78 |        20 |                216036 |
 
 En esta prueba local, la mediana de LCP bajó aproximadamente 24.6 % y TBT 31.0 %; la transferencia subió aproximadamente 29.5 %. El tamaño transferido incluye la página y sus recursos, por lo que no se atribuye el cambio a una sola imagen o a la caché. TTFB varió entre corridas y su mediana pasó de 16 a 20 ms. Estos resultados describen una medición de laboratorio y no garantizan el mismo resultado en otros equipos o redes.
 

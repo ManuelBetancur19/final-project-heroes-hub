@@ -2,7 +2,11 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-export type Usuario = { id: number; usuario: string; rol: "operador" | "coordinador" };
+export type Usuario = {
+  id: number;
+  usuario: string;
+  rol: "operador" | "coordinador";
+};
 export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
 
 type ValorSesion = {
@@ -19,7 +23,11 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
   return (
     <SesionContext.Provider
-      value={{ sesion, guardarSesion: setSesion, limpiarSesion: () => setSesion(null) }}
+      value={{
+        sesion,
+        guardarSesion: setSesion,
+        limpiarSesion: () => setSesion(null),
+      }}
     >
       {children}
     </SesionContext.Provider>

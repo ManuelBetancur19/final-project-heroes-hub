@@ -14,5 +14,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <CatalogoProvider url={`${API_BASE_URL}/catalogo`}>
       <App />
     </CatalogoProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

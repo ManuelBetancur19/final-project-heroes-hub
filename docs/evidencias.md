@@ -18,13 +18,13 @@ Pendiente: ninguno.
 
 Requisito: crear una tarjeta reutilizable para el catálogo Vite, pasarle el héroe y la función onReclutar, y mostrar el nombre del héroe seleccionado. El tema también pide comprobar HMR y el build, y compartir tipos o componentes con la app Next.js.
 
-Archivo y símbolo: labs/vite/src/TarjetaHeroe.tsx (TarjetaHeroe); labs/vite/src/App.tsx (API_BASE_URL, consulta del catálogo y selección del héroe); packages/dominio/tipos.ts (Heroe).
+Archivo y símbolo: `labs/vite/src/components/tarjetaHero/TarjetaHero.tsx` (`TarjetaHeroe`); `labs/vite/src/App.tsx` (`API_BASE_URL`, consulta del catálogo y selección del héroe); `packages/dominio/tipos.ts` (`Heroe`).
 
-Prueba o captura: antes de estos cambios reportaste que la app inició en el navegador. Falta comprobarla de nuevo con los cambios actuales: pulsar Reclutar, cambiar el título para revisar HMR y ejecutar el build.
+Prueba o captura: en Chrome con la app local comprobé los 18 héroes, pulsé **Reclutar** en Voltaria y el equipo cambió a 1/4; retiré a Voltaria y volvió a 0/4. Cambié temporalmente el texto del encabezado en `App.tsx`, el navegador mostró el cambio por HMR sin recargar y restauré el texto original. `npm run build` terminó correctamente.
 
 Qué aprendí / decisión propia: aprendí que TarjetaHeroe puede recibir los datos del héroe y una función mediante props, y que una URL base común permite agregar la ruta de cada recurso.
 
-Pendiente: ninguno
+Pendiente: ninguno.
 
 ## Módulo 3 · TypeScript profundizado
 
@@ -148,9 +148,9 @@ Pendiente: ninguno.
 
 Requisito: configurar los comandos de desarrollo, build, verificación de tipos, lint, formato y pruebas.
 
-Archivo y símbolo: package.json (scripts); playwright.config.ts; tsconfig.json (types e include).
+Archivo y símbolo: `package.json` (scripts); `package-lock.json` (dependencias fijadas, incluido Prettier); `playwright.config.ts`; `tsconfig.json` (`types` e `include`).
 
-Prueba o captura: ejecuté los seis comandos requeridos y comprobé que funcionan. La configuración de Playwright y los tipos de Node también quedaron resueltos.
+Prueba o captura: desde una instalación limpia, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build` y `npm run format:check` terminaron correctamente. La configuración de Playwright y los tipos de Node también quedaron resueltos.
 
 Qué aprendí / decisión propia: aprendí a organizar las tareas del proyecto con scripts de npm y a configurar los tipos de Node para TypeScript.
 
@@ -318,11 +318,11 @@ Requisito: configurar un workflow que ejecute las comprobaciones del proyecto y 
 
 Archivo y símbolo: .github/workflows/ci.yml (workflow Calidad continua, job verificar); apps/web/.gitignore y apps/web/.env.example (archivo de entorno disponible para el build de Next.js).
 
-Prueba o captura: GitHub Actions mostró una ejecución roja cuando faltaba .env.example y una verde después de corregirlo. Vercel muestra el despliegue de main como Ready en Production y el check verificar agregado en Deployment Checks.
+Prueba o captura: GitHub Actions mostró una ejecución roja cuando faltaba .env.example y una verde después de corregirlo. En la configuración del proyecto de Vercel, Deployment Checks muestra `verificar` (GitHub) para Production.
 
 Qué aprendí / decisión propia: aprendí que un error en un paso del workflow detiene los pasos siguientes y que Vercel puede esperar un check de GitHub antes de promover un despliegue a producción.
 
-Pendiente: confirmar en el próximo despliegue de producción que Vercel espera el check antes de promoverlo.
+Pendiente: comprobar en una siguiente publicación que Vercel espera `verificar` antes de promover a Production. La configuración está visible, pero todavía no hay evidencia de una promoción posterior que demuestre el bloqueo.
 
 ## Módulo 6 · Despliegue en producción
 
@@ -335,9 +335,51 @@ Prueba o captura: el checker del taller pasó. `npm run check:publication -- htt
 Qué aprendí: aprendí a comprobar la app y la API con un script Node que devuelve ambos estados HTTP, y a probar operaciones autenticadas desde una sesión nueva. La sesión se conserva al navegar desde la app; abrir `/formacion/1` directamente reinició el estado en memoria.
 
 Pendiente: ninguno.
+
 ## Módulo 6 · Profesionalización frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: mantener un índice único de los 29 temas con ruta, símbolo y comprobación, revisar que no falten entradas y documentar cómo se ejecuta el proyecto.
+
+Archivo y símbolo: `packages/dominio/revisarEntrega.ts` (`revisarEntrega`); `tests/revisarEntrega.test.ts` (casos del contrato y lectura del índice); `README.md` (inicio y comandos); `docs/evidencias.md` (índice de 29 temas); `docs/defensa-y-revision.md` (guion y guía de revisión).
+
+Prueba o captura: `revisarEntrega` exige exactamente una evidencia por paso, valida que ruta, símbolo y prueba no estén vacíos, ignora números fuera del rango y devuelve los faltantes en orden. Vitest pasó 13 pruebas, incluida la comprobación de las 29 rutas del índice. Instalé desde cero los tres proyectos: en la raíz pasaron lint, typecheck, pruebas, build y `format:check`; en `apps/web`, lint y build; en `labs/signals`, typecheck y build. La revisión del README detectó que aún indicaba generar de nuevo Next.js y Signals; actualicé el texto para describir el clon actual. El chequeo de formato encontró archivos existentes sin formato; los formateé y luego todo el chequeo global pasó. Esta comprobación valida estructura y rutas, no confirma por sí sola que cada prueba descrita históricamente se haya ejecutado.
+
+Qué aprendí / decisión propia: aprendí a usar un verificador automático para encontrar huecos y duplicados en la matriz, manteniendo la revisión humana para confirmar que cada prueba realmente demuestra el comportamiento.
+
+Pendiente: pedir a otra persona que ejecute el README y revise la matriz; registrar su comentario y la mejora aplicada a partir de ese feedback. También falta ensayar en voz alta la defensa de cinco minutos. `docs/defensa-y-revision.md` deja una guía para completar esas dos comprobaciones, pero no sustituye la revisión ni el ensayo.
+
+## Índice comprobable de evidencias (1–29)
+
+El verificador revisa la forma del índice y que las rutas existan. Las descripciones de prueba se mantienen vinculadas a las secciones de cada tema; una cadena escrita no demuestra por sí sola que la prueba se ejecutó.
+
+| Paso | Ruta                                                         | Símbolo                                                                     | Prueba registrada                                                                                                           |
+| ---: | ------------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+|    1 | `package.json`                                               | `scripts`, `dependencies`                                                   | `npm install` y `npm run dev`; inicio de la app reportado en la sección de gestores de paquetes.                            |
+|    2 | `labs/vite/src/components/tarjetaHero/TarjetaHero.tsx`       | `TarjetaHeroe`                                                              | Chrome local mostró el catálogo; Reclutar y retirar actualizaron el contador; el encabezado cambió por HMR; build correcto. |
+|    3 | `packages/dominio/esquemas.ts`                               | `heroeSchema`, `catalogoSchema`                                             | Fixture con coste de tipo texto rechazado por Zod; la interfaz mostró el error.                                             |
+|    4 | `packages/dominio/filtrar.ts`                                | `filtrarHeroes`                                                             | Pruebas del editor superadas y búsqueda comprobada en la interfaz.                                                          |
+|    5 | `packages/dominio/resumir.ts`                                | `resumirEquipo`                                                             | Pruebas de equipo vacío, tres héroes y roles sin duplicados superadas.                                                      |
+|    6 | `packages/dominio/reclutar.ts`                               | `reclutar`, `sumarCreditos`                                                 | Pruebas de inmutabilidad, duplicado, límite de cuatro y suma de costes superadas.                                           |
+|    7 | `packages/dominio/etiqueta.ts`                               | `etiquetaMision`                                                            | Pruebas de valores por defecto, nombre vacío y presupuesto cero superadas; detalle dinámico comprobado.                     |
+|    8 | `packages/dominio/cargar.ts`                                 | `cargarJSON`                                                                | Pruebas de respuesta 200, error HTTP y señal AbortController superadas.                                                     |
+|    9 | `labs/vite/src/hooks/useCatalogo.ts`                         | `useCatalogo`                                                               | Carga, error, reintento y cancelación en Network comprobados.                                                               |
+|   10 | `packages/dominio/equipoReducer.ts`                          | `equipoReducer`                                                             | Vitest comprobó añadir, retirar, vaciar, duplicados, máximo de cuatro e inmutabilidad.                                      |
+|   11 | `packages/dominio/filtros.ts`                                | `serializarFiltros`                                                         | Pruebas de codificación de caracteres, filtros vacíos y aplicación en el formulario superadas.                              |
+|   12 | `labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx` | `EstadoCatalogo`                                                            | Pruebas de carga, error, vacío, lista y callbacks superadas; integración reportada en el navegador.                         |
+|   13 | `package.json`                                               | `dev`, `build`, `typecheck`, `lint`, `format:check`, `test`                 | Instalación limpia, lint, typecheck, Vitest, build y formato pasan, según la sección de tooling.                            |
+|   14 | `tests/equipo.test.ts`                                       | `probarReducer`                                                             | Vitest reportó cuatro pruebas del reducer aprobadas; Vitest y Playwright están separados.                                   |
+|   15 | `apps/web/components/EnlaceHeroe.tsx`                        | `rutaHeroe`, `EnlaceHeroe`                                                  | Build Next.js correcto; `/heroes/73` abrió y recargó; un ID inválido mostró no encontrado.                                  |
+|   16 | `apps/web/lib/catalogoServidor.ts`                           | `cargarCatalogoServidor`                                                    | Build identificó `/catalogo` dinámica; catálogo y filtro fueron comprobados en el navegador.                                |
+|   17 | `apps/web/lib/servicios.ts`                                  | `obtenerHeroes`, `obtenerHeroe`, `crearEquipo`                              | Build y comprobación local reportados para catálogo, paginación, detalle y flujo de equipo.                                 |
+|   18 | `apps/web/lib/operaciones.ts`                                | doce métodos REST de equipos y asignaciones                                 | Build y operaciones de listar, consultar, crear, editar y eliminar reportadas en la aplicación.                             |
+|   19 | `apps/web/lib/autenticacion.ts`                              | `registrarUsuario`, `iniciarSesion`, `obtenerUsuarioActual`, `cerrarSesion` | Build y comprobaciones reportadas de sesión, reintento al fallar logout y rechazo de token revocado.                        |
+|   20 | `apps/web/lib/formulario.ts`                                 | `equipoSchema`, `leerFormulario`                                            | Build; el formulario rechazó entradas inválidas y aceptó el envío válido reportado.                                         |
+|   21 | `apps/web/lib/respuestaEquipo.ts`                            | `esEquipo`, `interpretarEquipo`                                             | Typecheck; respuesta válida, formato inválido, HTTP 401 y error de red comprobados según la evidencia.                      |
+|   22 | `apps/web/lib/consultas.ts`                                  | `consultarMision`, `asignarEquipo`                                          | Integración GraphQL y `npx tsc --noEmit` reportados como correctos.                                                         |
+|   23 | `labs/signals/src/presupuesto.ts`                            | `crearPresupuesto`                                                          | Controles de añadir y retirar; saldo, potencia y contadores de renders comprobados en el laboratorio.                       |
+|   24 | `wasm/potencia.wat`                                          | `media`                                                                     | WAT compilado; paridad y fallback JavaScript comprobados con cero, decimales y ejemplo entero.                              |
+|   25 | `apps/web/lib/cacheCatalogo.ts`                              | `crearCacheCatalogo`                                                        | Pruebas de deduplicación, invalidación, reintento y respuesta antigua; build, análisis y mediciones registrados.            |
+|   26 | `packages/dominio/normalizarIds.ts`                          | `normalizarIds`                                                             | Pruebas del editor, ocho pruebas Vitest, typecheck y selección importada con IDs válidos 2 y 9 reportados.                  |
+|   27 | `.github/workflows/ci.yml`                                   | `verificar`                                                                 | GitHub Actions tuvo una ejecución roja y otra verde; el check `verificar` aparece en Vercel Deployment Checks.              |
+|   28 | `scripts/comprobarPublicacion.ts`                            | `comprobarPublicacion`                                                      | Checker devolvió frontend 200 y API 200; sesión, CRUD, logout y rutas directas probados según `docs/despliegue.md`.         |
+|   29 | `packages/dominio/revisarEntrega.ts`                         | `revisarEntrega`                                                            | Vitest valida ausencias, campos vacíos, duplicados, rango 1–29 y el índice de 29 rutas existentes.                          |

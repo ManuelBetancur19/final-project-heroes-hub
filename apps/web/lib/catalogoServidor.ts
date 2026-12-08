@@ -12,7 +12,7 @@ export async function cargarCatalogoServidor(api: string): Promise<unknown> {
   // Si la API responde con error, incluye su código HTTP en el error.
   if (!respuesta.ok) {
     const error = new Error(
-      `Error al cargar el catálogo: ${respuesta.status}`
+      `Error al cargar el catálogo: ${respuesta.status}`,
     ) as Error & { status: number };
 
     error.status = respuesta.status;

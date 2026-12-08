@@ -1,6 +1,7 @@
-export function etiquetaMision(
-  mision?: { nombre?: string | null; presupuesto?: number | null }
-) {
+export function etiquetaMision(mision?: {
+  nombre?: string | null;
+  presupuesto?: number | null;
+}) {
   // Usa un objeto vacío si no se recibió una misión.
   const { nombre, presupuesto } = mision ?? {};
 

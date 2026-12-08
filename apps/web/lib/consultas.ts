@@ -60,7 +60,8 @@ async function enviarGraphQL(
   }
 
   if (!respuesta.ok) {
-    const mensaje = mensajesGraphQL(cuerpo)[0] ??
+    const mensaje =
+      mensajesGraphQL(cuerpo)[0] ??
       (esObjeto(cuerpo) && typeof cuerpo.mensaje === "string"
         ? cuerpo.mensaje
         : `Error HTTP ${respuesta.status}`);
@@ -84,7 +85,11 @@ async function enviarGraphQL(
 }
 
 function esMision(valor: unknown): valor is MisionGraphQL {
-  if (!esObjeto(valor) || !esObjeto(valor.lugar) || !Array.isArray(valor.heroes)) {
+  if (
+    !esObjeto(valor) ||
+    !esObjeto(valor.lugar) ||
+    !Array.isArray(valor.heroes)
+  ) {
     return false;
   }
 
@@ -103,7 +108,9 @@ function esMision(valor: unknown): valor is MisionGraphQL {
 }
 
 // Consulta el nombre, el lugar y los héroes de una misión.
-export async function consultarMision(id: number): Promise<MisionGraphQL | null> {
+export async function consultarMision(
+  id: number,
+): Promise<MisionGraphQL | null> {
   const query = `
     query ConsultarMision($id: Int!) {
       mision(id: $id) {

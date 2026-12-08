@@ -1,7 +1,7 @@
 // Describe la forma del reducer que se va a probar.
 type ReducerEquipo = (
   estado: number[],
-  accion: { tipo: string; id?: number }
+  accion: { tipo: string; id?: number },
 ) => number[];
 
 // Compara dos listas para comprobar el resultado de cada acción.
@@ -17,7 +17,7 @@ export function probarReducer(reducer: ReducerEquipo): boolean {
   const probarCaso = (
     estado: number[],
     accion: { tipo: string; id?: number },
-    esperado: number[]
+    esperado: number[],
   ): boolean => {
     const copiaOriginal = [...estado];
     const resultado = reducer(estado, accion);
@@ -39,11 +39,7 @@ export function probarReducer(reducer: ReducerEquipo): boolean {
     // Comprueba que no se agreguen IDs repetidos ni un quinto integrante.
     const limitesDelEquipo =
       probarCaso([1, 2], { tipo: "añadir", id: 2 }, [1, 2]) &&
-      probarCaso(
-        [1, 2, 3, 4],
-        { tipo: "añadir", id: 5 },
-        [1, 2, 3, 4]
-      );
+      probarCaso([1, 2, 3, 4], { tipo: "añadir", id: 5 }, [1, 2, 3, 4]);
 
     return operacionesBasicas && limitesDelEquipo;
   } catch {

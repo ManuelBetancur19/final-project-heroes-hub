@@ -14,7 +14,8 @@ import { useSesion } from "../context/sesion";
 // Permite crear una cuenta operadora o iniciar sesión con una cuenta existente.
 export function FormularioAcceso() {
   const router = useRouter();
-  const { sesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
+  const { sesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } =
+    useSesion();
   const [modo, setModo] = useState<"ingresar" | "registrar">("ingresar");
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
@@ -30,9 +31,10 @@ export function FormularioAcceso() {
 
     try {
       // El servidor crea una sesión tanto al registrar como al ingresar.
-      const sesionRecibida = modo === "registrar"
-        ? await registrarUsuario(credenciales)
-        : await iniciarSesion(credenciales);
+      const sesionRecibida =
+        modo === "registrar"
+          ? await registrarUsuario(credenciales)
+          : await iniciarSesion(credenciales);
 
       // Confirma el token consultando el usuario actual antes de guardarlo.
       const usuarioActual = await obtenerUsuarioActual(sesionRecibida.token);
@@ -42,7 +44,11 @@ export function FormularioAcceso() {
     } catch (errorRecibido) {
       // Si el servidor rechazó un token, se elimina la sesión del Context.
       if (limpiarSiNoAutorizado(errorRecibido)) limpiarSesion();
-      setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo completar el acceso.");
+      setError(
+        errorRecibido instanceof Error
+          ? errorRecibido.message
+          : "No se pudo completar el acceso.",
+      );
     } finally {
       setCargando(false);
     }
@@ -59,7 +65,9 @@ export function FormularioAcceso() {
 
   return (
     <section aria-labelledby="titulo-acceso">
-      <h1 id="titulo-acceso">{modo === "registrar" ? "Crear cuenta" : "Ingresar"}</h1>
+      <h1 id="titulo-acceso">
+        {modo === "registrar" ? "Crear cuenta" : "Ingresar"}
+      </h1>
       <p>
         {modo === "registrar"
           ? "El registro crea una cuenta de operador."
@@ -84,7 +92,9 @@ export function FormularioAcceso() {
             id="clave"
             name="clave"
             type="password"
-            autoComplete={modo === "registrar" ? "new-password" : "current-password"}
+            autoComplete={
+              modo === "registrar" ? "new-password" : "current-password"
+            }
             value={clave}
             onChange={(evento) => setClave(evento.target.value)}
             required
@@ -92,10 +102,18 @@ export function FormularioAcceso() {
         </div>
 
         {error && <p role="alert">{error}</p>}
-        {cargando && <p role="status">{modo === "registrar" ? "Creando cuenta…" : "Ingresando…"}</p>}
+        {cargando && (
+          <p role="status">
+            {modo === "registrar" ? "Creando cuenta…" : "Ingresando…"}
+          </p>
+        )}
 
         <button type="submit" disabled={cargando}>
-          {cargando ? "Espera…" : modo === "registrar" ? "Crear cuenta" : "Ingresar"}
+          {cargando
+            ? "Espera…"
+            : modo === "registrar"
+              ? "Crear cuenta"
+              : "Ingresar"}
         </button>
       </form>
 

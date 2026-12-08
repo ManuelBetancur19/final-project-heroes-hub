@@ -39,7 +39,9 @@ export function GestionOperaciones() {
   const [asignaciones, setAsignaciones] = useState<unknown[]>([]);
   const [idEquipo, setIdEquipo] = useState("");
   const [idAsignacion, setIdAsignacion] = useState("");
-  const [datosEquipo, setDatosEquipo] = useState('{"nombre":"","integrantes":[]}');
+  const [datosEquipo, setDatosEquipo] = useState(
+    '{"nombre":"","integrantes":[]}',
+  );
   const [datosAsignacion, setDatosAsignacion] = useState("{}");
   const [detalle, setDetalle] = useState<unknown>(null);
   // La consulta inicial empieza en carga; las recargas manuales la activan al pulsar.
@@ -52,14 +54,20 @@ export function GestionOperaciones() {
     if (!sesion) return;
 
     try {
-      const [listaEquipos, listaAsignaciones] = await cargarListas(sesion.token);
+      const [listaEquipos, listaAsignaciones] = await cargarListas(
+        sesion.token,
+      );
       setError("");
       setEquipos(listaEquipos);
       setAsignaciones(listaAsignaciones);
     } catch (errorRecibido) {
       // Un 401 invalida la sesión que estaba guardada en el Context.
       limpiarSiNoAutorizado(errorRecibido);
-      setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudieron cargar las listas.");
+      setError(
+        errorRecibido instanceof Error
+          ? errorRecibido.message
+          : "No se pudieron cargar las listas.",
+      );
     } finally {
       setCargando(false);
     }
@@ -116,7 +124,11 @@ export function GestionOperaciones() {
     } catch (errorRecibido) {
       // Un token rechazado debe sacar a la persona de las vistas privadas.
       limpiarSiNoAutorizado(errorRecibido);
-      setError(errorRecibido instanceof Error ? errorRecibido.message : "La operación no se completó.");
+      setError(
+        errorRecibido instanceof Error
+          ? errorRecibido.message
+          : "La operación no se completó.",
+      );
     }
   }
 
@@ -130,25 +142,42 @@ export function GestionOperaciones() {
 
     try {
       const id = Number(recurso === "equipo" ? idEquipo : idAsignacion);
-      if (!Number.isInteger(id) || id < 1) throw new Error("Escribe un ID entero positivo.");
+      if (!Number.isInteger(id) || id < 1)
+        throw new Error("Escribe un ID entero positivo.");
 
-      const datos = leerObjetoJSON(recurso === "equipo" ? datosEquipo : datosAsignacion);
-      const guardar = recurso === "equipo"
-        ? () => operacion === "put"
-          ? reemplazarEquipo(sesion.token, id, datos)
-          : actualizarEquipo(sesion.token, id, datos)
-        : () => operacion === "put"
-          ? reemplazarAsignacion(sesion.token, id, datos)
-          : actualizarAsignacion(sesion.token, id, datos);
+      const datos = leerObjetoJSON(
+        recurso === "equipo" ? datosEquipo : datosAsignacion,
+      );
+      const guardar =
+        recurso === "equipo"
+          ? () =>
+              operacion === "put"
+                ? reemplazarEquipo(sesion.token, id, datos)
+                : actualizarEquipo(sesion.token, id, datos)
+          : () =>
+              operacion === "put"
+                ? reemplazarAsignacion(sesion.token, id, datos)
+                : actualizarAsignacion(sesion.token, id, datos);
 
-      void ejecutar(guardar, `${recurso === "equipo" ? "Equipo" : "Asignación"} guardado correctamente.`);
+      void ejecutar(
+        guardar,
+        `${recurso === "equipo" ? "Equipo" : "Asignación"} guardado correctamente.`,
+      );
     } catch (errorRecibido) {
-      setError(errorRecibido instanceof Error ? errorRecibido.message : "Revisa los datos ingresados.");
+      setError(
+        errorRecibido instanceof Error
+          ? errorRecibido.message
+          : "Revisa los datos ingresados.",
+      );
     }
   }
 
   if (!sesion) {
-    return <p role="status">Inicia sesión para consultar y administrar tus equipos y asignaciones.</p>;
+    return (
+      <p role="status">
+        Inicia sesión para consultar y administrar tus equipos y asignaciones.
+      </p>
+    );
   }
 
   return (
@@ -157,72 +186,179 @@ export function GestionOperaciones() {
         {cargando ? "Actualizando listas…" : "Volver a consultar listas"}
       </button>
 
-      {error && <div role="alert"><p>{error}</p><button type="button" onClick={iniciarRecarga}>Reintentar consulta</button></div>}
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={iniciarRecarga}>
+            Reintentar consulta
+          </button>
+        </div>
+      )}
       {mensaje && <p role="status">{mensaje}</p>}
-      {detalle !== null && <pre aria-label="Respuesta de la API">{JSON.stringify(detalle, null, 2)}</pre>}
+      {detalle !== null && (
+        <pre aria-label="Respuesta de la API">
+          {JSON.stringify(detalle, null, 2)}
+        </pre>
+      )}
 
       <div className="dos-columnas">
         <section>
           <h2>Equipos</h2>
           <h3>Lista actual</h3>
-          {equipos.length === 0 ? <p>No hay equipos guardados.</p> : <pre>{JSON.stringify(equipos, null, 2)}</pre>}
+          {equipos.length === 0 ? (
+            <p>No hay equipos guardados.</p>
+          ) : (
+            <pre>{JSON.stringify(equipos, null, 2)}</pre>
+          )}
 
           <label htmlFor="id-equipo">ID del equipo</label>
-          <input id="id-equipo" inputMode="numeric" value={idEquipo} onChange={(evento) => setIdEquipo(evento.target.value)} />
-          <button type="button" onClick={() => {
-            const id = Number(idEquipo);
-            if (!Number.isInteger(id) || id < 1) return setError("Escribe un ID entero positivo.");
-            void ejecutar(() => obtenerEquipo(sesion.token, id), "Equipo consultado.");
-          }}>Consultar equipo</button>
+          <input
+            id="id-equipo"
+            inputMode="numeric"
+            value={idEquipo}
+            onChange={(evento) => setIdEquipo(evento.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const id = Number(idEquipo);
+              if (!Number.isInteger(id) || id < 1)
+                return setError("Escribe un ID entero positivo.");
+              void ejecutar(
+                () => obtenerEquipo(sesion.token, id),
+                "Equipo consultado.",
+              );
+            }}
+          >
+            Consultar equipo
+          </button>
 
-          <label htmlFor="datos-equipo">Datos JSON para reemplazar o actualizar</label>
-          <textarea id="datos-equipo" rows={5} value={datosEquipo} onChange={(evento) => setDatosEquipo(evento.target.value)} />
-          <form onSubmit={(evento) => procesarFormulario(evento, "equipo", "put")}>
+          <label htmlFor="datos-equipo">
+            Datos JSON para reemplazar o actualizar
+          </label>
+          <textarea
+            id="datos-equipo"
+            rows={5}
+            value={datosEquipo}
+            onChange={(evento) => setDatosEquipo(evento.target.value)}
+          />
+          <form
+            onSubmit={(evento) => procesarFormulario(evento, "equipo", "put")}
+          >
             <button type="submit">Reemplazar equipo (PUT)</button>
           </form>
-          <form onSubmit={(evento) => procesarFormulario(evento, "equipo", "patch")}>
+          <form
+            onSubmit={(evento) => procesarFormulario(evento, "equipo", "patch")}
+          >
             <button type="submit">Actualizar equipo (PATCH)</button>
           </form>
-          <button type="button" onClick={() => {
-            const id = Number(idEquipo);
-            if (!Number.isInteger(id) || id < 1) return setError("Escribe un ID entero positivo.");
-            void ejecutar(() => eliminarEquipo(sesion.token, id), "Equipo eliminado.");
-          }}>Eliminar equipo</button>
+          <button
+            type="button"
+            onClick={() => {
+              const id = Number(idEquipo);
+              if (!Number.isInteger(id) || id < 1)
+                return setError("Escribe un ID entero positivo.");
+              void ejecutar(
+                () => eliminarEquipo(sesion.token, id),
+                "Equipo eliminado.",
+              );
+            }}
+          >
+            Eliminar equipo
+          </button>
         </section>
 
         <section>
           <h2>Asignaciones</h2>
           <h3>Lista actual</h3>
-          {asignaciones.length === 0 ? <p>No hay asignaciones guardadas.</p> : <pre>{JSON.stringify(asignaciones, null, 2)}</pre>}
+          {asignaciones.length === 0 ? (
+            <p>No hay asignaciones guardadas.</p>
+          ) : (
+            <pre>{JSON.stringify(asignaciones, null, 2)}</pre>
+          )}
 
           <label htmlFor="id-asignacion">ID de la asignación</label>
-          <input id="id-asignacion" inputMode="numeric" value={idAsignacion} onChange={(evento) => setIdAsignacion(evento.target.value)} />
-          <button type="button" onClick={() => {
-            const id = Number(idAsignacion);
-            if (!Number.isInteger(id) || id < 1) return setError("Escribe un ID entero positivo.");
-            void ejecutar(() => obtenerAsignacion(sesion.token, id), "Asignación consultada.");
-          }}>Consultar asignación</button>
+          <input
+            id="id-asignacion"
+            inputMode="numeric"
+            value={idAsignacion}
+            onChange={(evento) => setIdAsignacion(evento.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const id = Number(idAsignacion);
+              if (!Number.isInteger(id) || id < 1)
+                return setError("Escribe un ID entero positivo.");
+              void ejecutar(
+                () => obtenerAsignacion(sesion.token, id),
+                "Asignación consultada.",
+              );
+            }}
+          >
+            Consultar asignación
+          </button>
 
-          <label htmlFor="datos-asignacion">Datos JSON de asignación según el contrato de la API</label>
-          <textarea id="datos-asignacion" rows={5} value={datosAsignacion} onChange={(evento) => setDatosAsignacion(evento.target.value)} />
-          <button type="button" onClick={() => {
-            try {
-              void ejecutar(() => crearAsignacion(sesion.token, leerObjetoJSON(datosAsignacion)), "Asignación creada.");
-            } catch (errorRecibido) {
-              setError(errorRecibido instanceof Error ? errorRecibido.message : "Revisa el JSON de la asignación.");
+          <label htmlFor="datos-asignacion">
+            Datos JSON de asignación según el contrato de la API
+          </label>
+          <textarea
+            id="datos-asignacion"
+            rows={5}
+            value={datosAsignacion}
+            onChange={(evento) => setDatosAsignacion(evento.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                void ejecutar(
+                  () =>
+                    crearAsignacion(
+                      sesion.token,
+                      leerObjetoJSON(datosAsignacion),
+                    ),
+                  "Asignación creada.",
+                );
+              } catch (errorRecibido) {
+                setError(
+                  errorRecibido instanceof Error
+                    ? errorRecibido.message
+                    : "Revisa el JSON de la asignación.",
+                );
+              }
+            }}
+          >
+            Crear asignación
+          </button>
+          <form
+            onSubmit={(evento) =>
+              procesarFormulario(evento, "asignacion", "put")
             }
-          }}>Crear asignación</button>
-          <form onSubmit={(evento) => procesarFormulario(evento, "asignacion", "put")}>
+          >
             <button type="submit">Reemplazar asignación (PUT)</button>
           </form>
-          <form onSubmit={(evento) => procesarFormulario(evento, "asignacion", "patch")}>
+          <form
+            onSubmit={(evento) =>
+              procesarFormulario(evento, "asignacion", "patch")
+            }
+          >
             <button type="submit">Actualizar asignación (PATCH)</button>
           </form>
-          <button type="button" onClick={() => {
-            const id = Number(idAsignacion);
-            if (!Number.isInteger(id) || id < 1) return setError("Escribe un ID entero positivo.");
-            void ejecutar(() => eliminarAsignacion(sesion.token, id), "Asignación eliminada.");
-          }}>Eliminar asignación</button>
+          <button
+            type="button"
+            onClick={() => {
+              const id = Number(idAsignacion);
+              if (!Number.isInteger(id) || id < 1)
+                return setError("Escribe un ID entero positivo.");
+              void ejecutar(
+                () => eliminarAsignacion(sesion.token, id),
+                "Asignación eliminada.",
+              );
+            }}
+          >
+            Eliminar asignación
+          </button>
         </section>
       </div>
     </section>

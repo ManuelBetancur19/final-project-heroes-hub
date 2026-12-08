@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Sesion } from "../lib/autenticacion";
 
 type ValorSesion = {
@@ -18,7 +24,12 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
   const limpiarSesion = useCallback(() => setSesion(null), []);
   const limpiarSiNoAutorizado = useCallback((error: unknown) => {
-    if (typeof error === "object" && error !== null && "status" in error && error.status === 401) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "status" in error &&
+      error.status === 401
+    ) {
       setSesion(null);
       return true;
     }
@@ -27,7 +38,12 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
 
   return (
     <SesionContext.Provider
-      value={{ sesion, guardarSesion: setSesion, limpiarSesion, limpiarSiNoAutorizado }}
+      value={{
+        sesion,
+        guardarSesion: setSesion,
+        limpiarSesion,
+        limpiarSiNoAutorizado,
+      }}
     >
       {children}
     </SesionContext.Provider>

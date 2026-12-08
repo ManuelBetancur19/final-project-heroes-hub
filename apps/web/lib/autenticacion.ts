@@ -1,7 +1,11 @@
 import { API_NEXO } from "./config";
 
 export type Credenciales = { usuario: string; clave: string };
-export type Usuario = { id: number; usuario: string; rol: "operador" | "coordinador" };
+export type Usuario = {
+  id: number;
+  usuario: string;
+  rol: "operador" | "coordinador";
+};
 export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
 
 type ErrorAPI = Error & { status: number; mensaje: string };
@@ -27,7 +31,10 @@ async function crearErrorAPI(respuesta: Response): Promise<ErrorAPI> {
   if (esObjeto(cuerpo)) {
     if (typeof cuerpo.mensaje === "string") {
       mensaje = cuerpo.mensaje;
-    } else if (esObjeto(cuerpo.error) && typeof cuerpo.error.mensaje === "string") {
+    } else if (
+      esObjeto(cuerpo.error) &&
+      typeof cuerpo.error.mensaje === "string"
+    ) {
       mensaje = cuerpo.error.mensaje;
     }
   }
@@ -39,7 +46,10 @@ async function crearErrorAPI(respuesta: Response): Promise<ErrorAPI> {
 }
 
 // Envía credenciales y devuelve la sesión que crea la API.
-async function enviarCredenciales(ruta: string, datos: Credenciales): Promise<Sesion> {
+async function enviarCredenciales(
+  ruta: string,
+  datos: Credenciales,
+): Promise<Sesion> {
   const respuesta = await fetch(`${API_BASE}${ruta}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

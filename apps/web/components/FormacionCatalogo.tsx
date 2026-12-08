@@ -7,7 +7,13 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { PanelEquipo } from "./PanelEquipo";
 
 // Permite buscar y seleccionar héroes; el panel comparte los mismos IDs.
-export function FormacionCatalogo({ heroes, misionId }: { heroes: Heroe[]; misionId: number }) {
+export function FormacionCatalogo({
+  heroes,
+  misionId,
+}: {
+  heroes: Heroe[];
+  misionId: number;
+}) {
   const [busqueda, setBusqueda] = useState("");
   const visibles = filtrarHeroes(heroes, busqueda);
 
@@ -26,7 +32,9 @@ export function FormacionCatalogo({ heroes, misionId }: { heroes: Heroe[]; misio
           <p>Sin héroes que coincidan con la búsqueda.</p>
         ) : (
           <div className="catalogo">
-            {visibles.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)}
+            {visibles.map((heroe) => (
+              <TarjetaHeroe key={heroe.id} heroe={heroe} />
+            ))}
           </div>
         )}
       </section>

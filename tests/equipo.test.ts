@@ -5,7 +5,7 @@ import { probarReducer } from "./equipo.contrato";
 // Adapta las acciones del contrato al tipo concreto del reducer del dominio.
 const reducerParaContrato = (
   estado: number[],
-  accion: { tipo: string; id?: number }
+  accion: { tipo: string; id?: number },
 ): number[] => {
   if (accion.tipo === "vaciar") {
     return equipoReducer(estado, { tipo: "vaciar" });
@@ -38,9 +38,9 @@ describe("equipoReducer", () => {
 
   it("rechaza IDs repetidos y un quinto integrante", () => {
     expect(equipoReducer([1, 2], { tipo: "añadir", id: 2 })).toEqual([1, 2]);
-    expect(
-      equipoReducer([1, 2, 3, 4], { tipo: "añadir", id: 5 })
-    ).toEqual([1, 2, 3, 4]);
+    expect(equipoReducer([1, 2, 3, 4], { tipo: "añadir", id: 5 })).toEqual([
+      1, 2, 3, 4,
+    ]);
   });
 
   it("retira un ID y puede vaciar el equipo", () => {

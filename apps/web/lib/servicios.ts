@@ -32,7 +32,10 @@ async function leerError(respuesta: Response): Promise<ErrorAPI> {
   if (esObjeto(cuerpo)) {
     if (typeof cuerpo.mensaje === "string") {
       mensaje = cuerpo.mensaje;
-    } else if (esObjeto(cuerpo.error) && typeof cuerpo.error.mensaje === "string") {
+    } else if (
+      esObjeto(cuerpo.error) &&
+      typeof cuerpo.error.mensaje === "string"
+    ) {
       mensaje = cuerpo.error.mensaje;
     }
   }
@@ -44,7 +47,10 @@ async function leerError(respuesta: Response): Promise<ErrorAPI> {
 }
 
 // Envía una petición y deja que los errores de red se propaguen sin ocultarlos.
-async function solicitarJSON<T>(url: string, opciones?: RequestInit): Promise<T> {
+async function solicitarJSON<T>(
+  url: string,
+  opciones?: RequestInit,
+): Promise<T> {
   const respuesta = await fetch(url, { cache: "no-store", ...opciones });
 
   if (!respuesta.ok) {
@@ -61,7 +67,9 @@ export function obtenerHeroes(pagina: number): Promise<PaginaHeroes> {
   }
 
   const consulta = new URLSearchParams({ pagina: String(pagina) });
-  return solicitarJSON<PaginaHeroes>(`${API_BASE}/heroes?${consulta.toString()}`);
+  return solicitarJSON<PaginaHeroes>(
+    `${API_BASE}/heroes?${consulta.toString()}`,
+  );
 }
 
 // Obtiene los datos de un héroe para la ruta de detalle.
@@ -72,4 +80,3 @@ export function obtenerHeroe(id: number): Promise<Heroe> {
 
   return solicitarJSON<Heroe>(`${API_BASE}/heroes/${id}`);
 }
-

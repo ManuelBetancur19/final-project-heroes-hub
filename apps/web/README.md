@@ -29,15 +29,15 @@ La copia reemplaza `app/page.tsx`, `app/layout.tsx` y `next.config.ts`. Conserva
 
 ## Rutas
 
-| Ruta | Archivo | Pasos |
-| --- | --- | --- |
-| `/` Campaña | `app/page.tsx` | 7, 16, 25, 33 |
-| `/catalogo` | `app/catalogo/page.tsx` | 4, 11, 16, 17, 25 |
-| `/heroes/[id]` | `app/heroes/[id]/page.tsx` | 5, 15, 17 |
+| Ruta              | Archivo                       | Pasos                        |
+| ----------------- | ----------------------------- | ---------------------------- |
+| `/` Campaña       | `app/page.tsx`                | 7, 16, 25, 33                |
+| `/catalogo`       | `app/catalogo/page.tsx`       | 4, 11, 16, 17, 25            |
+| `/heroes/[id]`    | `app/heroes/[id]/page.tsx`    | 5, 15, 17                    |
 | `/formacion/[id]` | `app/formacion/[id]/page.tsx` | 5, 6, 10, 17, 18, 20, 21, 22 |
-| `/equipos` | `app/equipos/page.tsx` | 18, 21, 26 |
-| `/ingresar` | `app/ingresar/page.tsx` | 19, 20 |
-| `/coordinacion` | `app/coordinacion/page.tsx` | 19, 20 |
+| `/equipos`        | `app/equipos/page.tsx`        | 18, 21, 26                   |
+| `/ingresar`       | `app/ingresar/page.tsx`       | 19, 20                       |
+| `/coordinacion`   | `app/coordinacion/page.tsx`   | 19, 20                       |
 
 ## Textos que espera la prueba de recorrido
 

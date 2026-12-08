@@ -32,8 +32,12 @@ function leerFiltrosDeUrl() {
 
 export function App() {
   // Guarda el export WASM cuando termina de cargar; mientras tanto se usa JS.
-  const [moduloPotencia, setModuloPotencia] = useState<ModuloPotencia | null>(null);
-  const [estadoWasm, setEstadoWasm] = useState<"cargando" | "wasm" | "fallback">("cargando");
+  const [moduloPotencia, setModuloPotencia] = useState<ModuloPotencia | null>(
+    null,
+  );
+  const [estadoWasm, setEstadoWasm] = useState<
+    "cargando" | "wasm" | "fallback"
+  >("cargando");
   const [errorWasm, setErrorWasm] = useState("");
   const [mediciones, setMediciones] = useState<{
     javascriptMs: number;
@@ -51,7 +55,7 @@ export function App() {
 
   // Guarda el héroe cuya tarjeta se pulsó.
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
-    null
+    null,
   );
 
   // Controla si se muestra el detalle de la misión.
@@ -71,14 +75,8 @@ export function App() {
   }, []);
 
   // Obtiene el catálogo y sus estados compartidos por Context.
-  const {
-    heroes,
-    error,
-    cargando,
-    reintentar,
-    idsEquipo,
-    dispatchEquipo,
-  } = useCatalogoContext();
+  const { heroes, error, cargando, reintentar, idsEquipo, dispatchEquipo } =
+    useCatalogoContext();
 
   // Carga WASM una vez y conserva el fallback si la descarga o compilación falla.
   useEffect(() => {
@@ -252,140 +250,150 @@ export function App() {
           />
         </section>
 
-          {/* Muestra el coste y la potencia del equipo local. */}
-          <section aria-labelledby="equipo-titulo">
-            <h2 id="equipo-titulo">Equipo</h2>
-            <p>Coste: {resumen.coste} créditos</p>
-            <p>Potencia: {potencia}</p>
-            <p>Roles: {resumen.roles.join(", ") || "Ninguno"}</p>
-            <section className="estado-wasm" aria-labelledby="titulo-wasm">
-              <h3 id="titulo-wasm">Cálculo de potencia</h3>
-              <p>
-                Método activo: {estadoWasm === "cargando" ? "JavaScript mientras carga WASM" : estadoWasm === "wasm" ? "WebAssembly" : "JavaScript fallback"}
-              </p>
-              {moduloPotencia && (
-                <>
-                  <p>
-                    Paridad JS/WASM: {potenciaJavaScript === potenciaWasm ? "coincide" : "revisar"}
-                  </p>
-                  <p>Descarga y compilación: {moduloPotencia.duracionCargaMs.toFixed(2)} ms</p>
-                  <p>
-                    Bytes reportados por HTTP: {moduloPotencia.bytesTransferencia ?? "no informado"}
-                  </p>
-                </>
-              )}
-              <p>
-                Las mediciones dependen del tamaño del equipo; WASM no se asume más rápido.
-              </p>
-              <button
-                type="button"
-                onClick={medirCalculos}
-                disabled={estadoWasm === "cargando"}
-              >
-                Medir cálculo JS y WASM
-              </button>
-              {mediciones && (
-                <p role="status">
-                  Cálculo actual: JavaScript {mediciones.javascriptMs.toFixed(4)} ms
-                  {mediciones.wasmMs === null
-                    ? " · WASM no disponible; se midió el fallback."
-                    : ` · WASM ${mediciones.wasmMs.toFixed(4)} ms.`}
+        {/* Muestra el coste y la potencia del equipo local. */}
+        <section aria-labelledby="equipo-titulo">
+          <h2 id="equipo-titulo">Equipo</h2>
+          <p>Coste: {resumen.coste} créditos</p>
+          <p>Potencia: {potencia}</p>
+          <p>Roles: {resumen.roles.join(", ") || "Ninguno"}</p>
+          <section className="estado-wasm" aria-labelledby="titulo-wasm">
+            <h3 id="titulo-wasm">Cálculo de potencia</h3>
+            <p>
+              Método activo:{" "}
+              {estadoWasm === "cargando"
+                ? "JavaScript mientras carga WASM"
+                : estadoWasm === "wasm"
+                  ? "WebAssembly"
+                  : "JavaScript fallback"}
+            </p>
+            {moduloPotencia && (
+              <>
+                <p>
+                  Paridad JS/WASM:{" "}
+                  {potenciaJavaScript === potenciaWasm ? "coincide" : "revisar"}
                 </p>
-              )}
-              {errorWasm && <p role="alert">{errorWasm}</p>}
-              <button type="button" onClick={() => void probarCargaFallida()}>
-                Probar carga fallida y fallback
-              </button>
-            </section>
-
-            {/* Cada botón retira el héroe del equipo mediante el reducer. */}
-            {equipo.map((heroe) => (
-              <p key={heroe.id}>
-                {heroe.nombre}
-                <button
-                  onClick={() =>
-                    dispatchEquipo({ tipo: "retirar", id: heroe.id })
-                  }
-                >
-                  Retirar
-                </button>
-              </p>
-            ))}
-
-            {/* Vacía el equipo si tiene integrantes. */}
-            {idsEquipo.length > 0 && (
-              <button onClick={() => dispatchEquipo({ tipo: "vaciar" })}>
-                Vaciar equipo
-              </button>
+                <p>
+                  Descarga y compilación:{" "}
+                  {moduloPotencia.duracionCargaMs.toFixed(2)} ms
+                </p>
+                <p>
+                  Bytes reportados por HTTP:{" "}
+                  {moduloPotencia.bytesTransferencia ?? "no informado"}
+                </p>
+              </>
             )}
+            <p>
+              Las mediciones dependen del tamaño del equipo; WASM no se asume
+              más rápido.
+            </p>
+            <button
+              type="button"
+              onClick={medirCalculos}
+              disabled={estadoWasm === "cargando"}
+            >
+              Medir cálculo JS y WASM
+            </button>
+            {mediciones && (
+              <p role="status">
+                Cálculo actual: JavaScript {mediciones.javascriptMs.toFixed(4)}{" "}
+                ms
+                {mediciones.wasmMs === null
+                  ? " · WASM no disponible; se midió el fallback."
+                  : ` · WASM ${mediciones.wasmMs.toFixed(4)} ms.`}
+              </p>
+            )}
+            {errorWasm && <p role="alert">{errorWasm}</p>}
+            <button type="button" onClick={() => void probarCargaFallida()}>
+              Probar carga fallida y fallback
+            </button>
           </section>
 
-          <form className="buscador" onSubmit={aplicarFiltros}>
-            <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
-
-            {/* Guarda el texto en el formulario hasta pulsar Aplicar filtros. */}
-            <input
-              id="buscar-heroe"
-              name="nombre"
-              type="search"
-              value={filtrosFormulario.nombre}
-              onChange={(evento) =>
-                setFiltrosFormulario((actuales) => ({
-                  ...actuales,
-                  nombre: evento.target.value,
-                }))
-              }
-            />
-
-            <label htmlFor="filtrar-rol">Filtrar por rol</label>
-            <select
-              id="filtrar-rol"
-              name="rol"
-              value={filtrosFormulario.rol}
-              onChange={(evento) =>
-                setFiltrosFormulario((actuales) => ({
-                  ...actuales,
-                  rol: evento.target.value,
-                }))
-              }
-            >
-              <option value="">Todos los roles</option>
-              {rolesDisponibles.map((rol) => (
-                <option key={rol} value={rol}>
-                  {rol}
-                </option>
-              ))}
-            </select>
-
-            <button type="submit">Aplicar filtros</button>
-
-            {errorFormulario && <p role="alert">{errorFormulario}</p>}
-          </form>
-
-          {/* Enlace para compartir los filtros actuales. */}
-          <a href={enlace}>Compartir filtros</a>
-
-          <h2>{heroesFiltrados.length} héroes encontrados</h2>
-
-          {/* Muestra el héroe cuya tarjeta se pulsó. */}
-          {heroeSeleccionado && (
-            <p role="status">
-              Seleccionaste a {heroeSeleccionado.nombre}
+          {/* Cada botón retira el héroe del equipo mediante el reducer. */}
+          {equipo.map((heroe) => (
+            <p key={heroe.id}>
+              {heroe.nombre}
+              <button
+                onClick={() =>
+                  dispatchEquipo({ tipo: "retirar", id: heroe.id })
+                }
+              >
+                Retirar
+              </button>
             </p>
-          )}
+          ))}
 
-          {/* Conserva las tarjetas para consultar datos y reclutar héroes. */}
-          {!cargando && !error && (
-            <div className="catalogo">
-              {heroesFiltrados.map((heroe) => (
-                <TarjetaHeroe
-                  key={heroe.id}
-                  heroe={heroe}
-                  onReclutar={onReclutar}
-                />
-              ))}
-            </div>
+          {/* Vacía el equipo si tiene integrantes. */}
+          {idsEquipo.length > 0 && (
+            <button onClick={() => dispatchEquipo({ tipo: "vaciar" })}>
+              Vaciar equipo
+            </button>
           )}
+        </section>
+
+        <form className="buscador" onSubmit={aplicarFiltros}>
+          <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
+
+          {/* Guarda el texto en el formulario hasta pulsar Aplicar filtros. */}
+          <input
+            id="buscar-heroe"
+            name="nombre"
+            type="search"
+            value={filtrosFormulario.nombre}
+            onChange={(evento) =>
+              setFiltrosFormulario((actuales) => ({
+                ...actuales,
+                nombre: evento.target.value,
+              }))
+            }
+          />
+
+          <label htmlFor="filtrar-rol">Filtrar por rol</label>
+          <select
+            id="filtrar-rol"
+            name="rol"
+            value={filtrosFormulario.rol}
+            onChange={(evento) =>
+              setFiltrosFormulario((actuales) => ({
+                ...actuales,
+                rol: evento.target.value,
+              }))
+            }
+          >
+            <option value="">Todos los roles</option>
+            {rolesDisponibles.map((rol) => (
+              <option key={rol} value={rol}>
+                {rol}
+              </option>
+            ))}
+          </select>
+
+          <button type="submit">Aplicar filtros</button>
+
+          {errorFormulario && <p role="alert">{errorFormulario}</p>}
+        </form>
+
+        {/* Enlace para compartir los filtros actuales. */}
+        <a href={enlace}>Compartir filtros</a>
+
+        <h2>{heroesFiltrados.length} héroes encontrados</h2>
+
+        {/* Muestra el héroe cuya tarjeta se pulsó. */}
+        {heroeSeleccionado && (
+          <p role="status">Seleccionaste a {heroeSeleccionado.nombre}</p>
+        )}
+
+        {/* Conserva las tarjetas para consultar datos y reclutar héroes. */}
+        {!cargando && !error && (
+          <div className="catalogo">
+            {heroesFiltrados.map((heroe) => (
+              <TarjetaHeroe
+                key={heroe.id}
+                heroe={heroe}
+                onReclutar={onReclutar}
+              />
+            ))}
+          </div>
+        )}
       </>
     </main>
   );

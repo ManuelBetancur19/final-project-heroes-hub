@@ -5,9 +5,9 @@ import { Pendiente } from "./Pendiente";
 export function FiltrosCatalogo() {
   return (
     <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
-      Usa filtrarHeroes (paso 4) sobre los héroes recibidos y serializarFiltros (paso 11) para
-      escribir nombre y rol en la URL. Al abrir un enlace compartido, lee los filtros con
-      useSearchParams.
+      Usa filtrarHeroes (paso 4) sobre los héroes recibidos y serializarFiltros
+      (paso 11) para escribir nombre y rol en la URL. Al abrir un enlace
+      compartido, lee los filtros con useSearchParams.
     </Pendiente>
   );
 }

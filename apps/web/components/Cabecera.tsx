@@ -36,7 +36,11 @@ export function Cabecera() {
         setErrorSalida("La sesión ya no es válida. Se cerró el acceso.");
       } else {
         // Conserva la sesión para que se pueda reintentar si falla la conexión.
-        setErrorSalida(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo cerrar sesión.");
+        setErrorSalida(
+          errorRecibido instanceof Error
+            ? errorRecibido.message
+            : "No se pudo cerrar sesión.",
+        );
       }
     } finally {
       setSaliendo(false);
@@ -45,27 +49,46 @@ export function Cabecera() {
 
   return (
     <header className="cabecera-app">
-      <Link href="/" className="marca">NEXO</Link>
+      <Link href="/" className="marca">
+        NEXO
+      </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (
-          <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
+          <Link
+            key={enlace.href}
+            href={enlace.href}
+            aria-current={actual(enlace.href)}
+          >
             {enlace.texto}
           </Link>
         ))}
         {sesion?.usuario.rol === "coordinador" && (
-          <Link href="/coordinacion" aria-current={actual("/coordinacion")}>Coordinación</Link>
+          <Link href="/coordinacion" aria-current={actual("/coordinacion")}>
+            Coordinación
+          </Link>
         )}
       </nav>
 
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>
-          <button type="button" className="boton-primario" onClick={() => void salir()} disabled={saliendo}>
-            {saliendo ? "Saliendo…" : errorSalida ? "Reintentar salida" : "Salir"}
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={() => void salir()}
+            disabled={saliendo}
+          >
+            {saliendo
+              ? "Saliendo…"
+              : errorSalida
+                ? "Reintentar salida"
+                : "Salir"}
           </button>
         </div>
       ) : (
-        <Link href="/ingresar" className="boton-primario">Ingresar</Link>
+        <Link href="/ingresar" className="boton-primario">
+          Ingresar
+        </Link>
       )}
 
       {errorSalida && <p role="alert">{errorSalida}</p>}

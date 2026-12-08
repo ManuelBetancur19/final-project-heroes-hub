@@ -29,7 +29,9 @@ export default async function Formacion({ params }: Props) {
           ) : (
             <ul>
               {mision.heroes.map((heroe) => (
-                <li key={heroe.id}>{heroe.nombre} · {heroe.rol}</li>
+                <li key={heroe.id}>
+                  {heroe.nombre} · {heroe.rol}
+                </li>
               ))}
             </ul>
           )}

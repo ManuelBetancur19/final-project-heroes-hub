@@ -13,16 +13,31 @@ export function TarjetaHeroe({ heroe }: Props) {
 
   return (
     <article className="tarjeta-heroe">
-      <h3><EnlaceHeroe heroe={heroe} /></h3>
-      <p>{heroe.rol} · {heroe.coste} créditos</p>
+      <h3>
+        <EnlaceHeroe heroe={heroe} />
+      </h3>
+      <p>
+        {heroe.rol} · {heroe.coste} créditos
+      </p>
       <dl>
-        <div><dt>Fuerza</dt><dd>{heroe.fuerza}</dd></div>
-        <div><dt>Inteligencia</dt><dd>{heroe.inteligencia}</dd></div>
-        <div><dt>Velocidad</dt><dd>{heroe.velocidad}</dd></div>
+        <div>
+          <dt>Fuerza</dt>
+          <dd>{heroe.fuerza}</dd>
+        </div>
+        <div>
+          <dt>Inteligencia</dt>
+          <dd>{heroe.inteligencia}</dd>
+        </div>
+        <div>
+          <dt>Velocidad</dt>
+          <dd>{heroe.velocidad}</dd>
+        </div>
       </dl>
       <button
         type="button"
-        onClick={() => despachar({ tipo: seleccionado ? "retirar" : "añadir", id: heroe.id })}
+        onClick={() =>
+          despachar({ tipo: seleccionado ? "retirar" : "añadir", id: heroe.id })
+        }
         aria-pressed={seleccionado}
       >
         {seleccionado ? "Retirar del equipo" : "Reclutar"}

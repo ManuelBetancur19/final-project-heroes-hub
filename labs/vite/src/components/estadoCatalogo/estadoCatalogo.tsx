@@ -37,10 +37,7 @@ export function EstadoCatalogo(props: Props) {
     <ul>
       {props.heroes.map((heroe) => (
         <li key={heroe.id}>
-          <button
-            type="button"
-            onClick={() => props.onSeleccionar(heroe.id)}
-          >
+          <button type="button" onClick={() => props.onSeleccionar(heroe.id)}>
             {heroe.nombre}
           </button>
         </li>

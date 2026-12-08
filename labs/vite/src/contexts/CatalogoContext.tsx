@@ -6,7 +6,10 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { equipoReducer, type Accion } from "../../../../packages/dominio/equipoReducer";
+import {
+  equipoReducer,
+  type Accion,
+} from "../../../../packages/dominio/equipoReducer";
 import { normalizarIds } from "../../../../packages/dominio/normalizarIds";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 import { useCatalogo } from "../hooks/useCatalogo";
@@ -66,13 +69,16 @@ export function CatalogoProvider({ url, children }: CatalogoProviderProps) {
     (idsIniciales) => {
       const idsGuardados = leerIdsEquipo();
       return idsGuardados.length > 0 ? idsGuardados : idsIniciales;
-    }
+    },
   );
 
   // Guarda los cambios para restaurar el equipo al volver a cargar la página.
   useEffect(() => {
     try {
-      window.localStorage.setItem(EQUIPO_STORAGE_KEY, JSON.stringify(idsEquipo));
+      window.localStorage.setItem(
+        EQUIPO_STORAGE_KEY,
+        JSON.stringify(idsEquipo),
+      );
     } catch {
       // El equipo sigue funcionando durante esta sesión si el almacenamiento falla.
     }
@@ -96,7 +102,7 @@ export function useCatalogoContext() {
   // Muestra un error claro si falta CatalogoProvider en el árbol de React.
   if (catalogo === null) {
     throw new Error(
-      "useCatalogoContext debe usarse dentro de CatalogoProvider"
+      "useCatalogoContext debe usarse dentro de CatalogoProvider",
     );
   }
 

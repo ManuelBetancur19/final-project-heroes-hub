@@ -41,7 +41,11 @@ export default async function ExpedienteHeroe({ params }: Props) {
       {heroe.arte?.retrato && (
         // El arte llega desde la API y se muestra como imagen decorativa.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={heroe.arte.retrato} alt={`Retrato de ${heroe.nombre}`} width="240" />
+        <img
+          src={heroe.arte.retrato}
+          alt={`Retrato de ${heroe.nombre}`}
+          width="240"
+        />
       )}
       <p>Rol: {heroe.rol}</p>
       <p>Coste: {heroe.coste} créditos</p>

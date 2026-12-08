@@ -8,7 +8,11 @@ import type { z } from "zod";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo, listarAsignaciones, listarEquipos } from "../lib/operaciones";
+import {
+  crearEquipo,
+  listarAsignaciones,
+  listarEquipos,
+} from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
 import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { asignarEquipo, type AsignacionGraphQL } from "../lib/consultas";
@@ -30,11 +34,12 @@ function clasificarError(error: unknown): ErrorSolicitud {
     "status" in error &&
     typeof error.status === "number"
   ) {
-    const mensaje = "mensaje" in error && typeof error.mensaje === "string"
-      ? error.mensaje
-      : error instanceof Error
-        ? error.message
-        : "La API rechazó la solicitud.";
+    const mensaje =
+      "mensaje" in error && typeof error.mensaje === "string"
+        ? error.mensaje
+        : error instanceof Error
+          ? error.message
+          : "La API rechazó la solicitud.";
     return { tipo: "http", status: error.status, mensaje };
   }
 
@@ -43,16 +48,23 @@ function clasificarError(error: unknown): ErrorSolicitud {
   }
 
   if (error instanceof SyntaxError) {
-    return { tipo: "formato", mensaje: "La respuesta de la API no contiene JSON válido." };
+    return {
+      tipo: "formato",
+      mensaje: "La respuesta de la API no contiene JSON válido.",
+    };
   }
 
   if (error instanceof TypeError) {
-    return { tipo: "red", mensaje: "No se pudo conectar con la API. Revisa la conexión." };
+    return {
+      tipo: "red",
+      mensaje: "No se pudo conectar con la API. Revisa la conexión.",
+    };
   }
 
   return {
     tipo: "inesperado",
-    mensaje: error instanceof Error ? error.message : "Ocurrió un error inesperado.",
+    mensaje:
+      error instanceof Error ? error.message : "Ocurrió un error inesperado.",
   };
 }
 
@@ -68,14 +80,23 @@ function tituloError(error: ErrorSolicitud): string {
 export function PanelEquipo({ misionId, heroes }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion, limpiarSiNoAutorizado } = useSesion();
-  const [errorServidor, setErrorServidor] = useState<ErrorSolicitud | null>(null);
+  const [errorServidor, setErrorServidor] = useState<ErrorSolicitud | null>(
+    null,
+  );
   const [errorLista, setErrorLista] = useState<ErrorSolicitud | null>(null);
   const [resultado, setResultado] = useState<Equipo | null>(null);
-  const [equiposActualizados, setEquiposActualizados] = useState<unknown[] | null>(null);
+  const [equiposActualizados, setEquiposActualizados] = useState<
+    unknown[] | null
+  >(null);
   const [asignacion, setAsignacion] = useState<AsignacionGraphQL | null>(null);
-  const [asignacionesActualizadas, setAsignacionesActualizadas] = useState<unknown[] | null>(null);
-  const [errorAsignacion, setErrorAsignacion] = useState<ErrorSolicitud | null>(null);
-  const [errorListaAsignaciones, setErrorListaAsignaciones] = useState<ErrorSolicitud | null>(null);
+  const [asignacionesActualizadas, setAsignacionesActualizadas] = useState<
+    unknown[] | null
+  >(null);
+  const [errorAsignacion, setErrorAsignacion] = useState<ErrorSolicitud | null>(
+    null,
+  );
+  const [errorListaAsignaciones, setErrorListaAsignaciones] =
+    useState<ErrorSolicitud | null>(null);
   const [asignando, setAsignando] = useState(false);
   const integrantes = heroes.filter((heroe) => ids.includes(heroe.id));
 
@@ -110,7 +131,10 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         if (problema.path[0] === "nombre") {
           setError("nombre", { type: "validate", message: problema.message });
         } else {
-          setError("integrantes", { type: "validate", message: problema.message });
+          setError("integrantes", {
+            type: "validate",
+            message: problema.message,
+          });
         }
       }
       return;
@@ -124,7 +148,10 @@ export function PanelEquipo({ misionId, heroes }: Props) {
       if (equipoInterpretado.ok) {
         setResultado(equipoInterpretado.equipo);
       } else {
-        setErrorServidor({ tipo: "formato", mensaje: equipoInterpretado.error });
+        setErrorServidor({
+          tipo: "formato",
+          mensaje: equipoInterpretado.error,
+        });
       }
 
       // Actualiza la lista con lo que confirma la API después de crear.
@@ -183,7 +210,9 @@ export function PanelEquipo({ misionId, heroes }: Props) {
 
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
-      <p className="kicker">Misión {misionId} · {ids.length} de 4 héroes</p>
+      <p className="kicker">
+        Misión {misionId} · {ids.length} de 4 héroes
+      </p>
       <h2>Tu equipo</h2>
 
       {integrantes.length === 0 ? (
@@ -194,8 +223,14 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           <ul>
             {integrantes.map((heroe, indice) => (
               <li key={heroe.id}>
-                <span>{heroe.nombre} · ID {heroe.id}</span>
-                <input type="hidden" name={`integrantes.${indice}`} value={heroe.id} />
+                <span>
+                  {heroe.nombre} · ID {heroe.id}
+                </span>
+                <input
+                  type="hidden"
+                  name={`integrantes.${indice}`}
+                  value={heroe.id}
+                />
                 <button
                   type="button"
                   onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
@@ -208,7 +243,9 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           </ul>
         </fieldset>
       )}
-      {errors.integrantes?.message && <p role="alert">{errors.integrantes.message}</p>}
+      {errors.integrantes?.message && (
+        <p role="alert">{errors.integrantes.message}</p>
+      )}
 
       {ids.length > 0 && (
         <button type="button" onClick={() => despachar({ tipo: "vaciar" })}>
@@ -225,11 +262,16 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           aria-describedby={errors.nombre ? "error-nombre-equipo" : undefined}
           {...register("nombre")}
         />
-        {errors.nombre?.message && <p id="error-nombre-equipo" role="alert">{errors.nombre.message}</p>}
+        {errors.nombre?.message && (
+          <p id="error-nombre-equipo" role="alert">
+            {errors.nombre.message}
+          </p>
+        )}
 
         {!sesion && (
           <p role="status">
-            Inicia sesión para guardar el equipo. <Link href="/ingresar">Ir a ingresar</Link>
+            Inicia sesión para guardar el equipo.{" "}
+            <Link href="/ingresar">Ir a ingresar</Link>
           </p>
         )}
 
@@ -242,7 +284,10 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         {errorLista && (
           <div role="alert">
             <strong>{tituloError(errorLista)}</strong>
-            <p>El equipo pudo guardarse, pero no se actualizó la lista. {errorLista.mensaje}</p>
+            <p>
+              El equipo pudo guardarse, pero no se actualizó la lista.{" "}
+              {errorLista.mensaje}
+            </p>
           </div>
         )}
         {resultado !== null && (
@@ -259,7 +304,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         )}
 
         {resultado && sesion && (
-          <button type="button" onClick={() => void asignar()} disabled={asignando}>
+          <button
+            type="button"
+            onClick={() => void asignar()}
+            disabled={asignando}
+          >
             {asignando ? "Asignando equipo…" : "Asignar a esta misión"}
           </button>
         )}
@@ -268,7 +317,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
             <strong>{tituloError(errorAsignacion)}</strong>
             <p>{errorAsignacion.mensaje}</p>
             {sesion && (
-              <button type="button" onClick={() => void asignar()} disabled={asignando}>
+              <button
+                type="button"
+                onClick={() => void asignar()}
+                disabled={asignando}
+              >
                 Reintentar asignación
               </button>
             )}
@@ -277,8 +330,15 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         {errorListaAsignaciones && (
           <div role="alert">
             <strong>{tituloError(errorListaAsignaciones)}</strong>
-            <p>La asignación se guardó, pero no se pudo actualizar la lista. {errorListaAsignaciones.mensaje}</p>
-            <button type="button" onClick={() => void actualizarListaAsignaciones()} disabled={asignando}>
+            <p>
+              La asignación se guardó, pero no se pudo actualizar la lista.{" "}
+              {errorListaAsignaciones.mensaje}
+            </p>
+            <button
+              type="button"
+              onClick={() => void actualizarListaAsignaciones()}
+              disabled={asignando}
+            >
               Reintentar consulta
             </button>
           </div>
@@ -300,7 +360,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           {isSubmitting ? "Guardando equipo…" : "Guardar equipo"}
         </button>
         {errorServidor && errorServidor.tipo !== "formato" && sesion && (
-          <button type="button" disabled={isSubmitting} onClick={() => reenviar()}>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => reenviar()}
+          >
             Reintentar
           </button>
         )}

@@ -24,7 +24,10 @@ async function crearErrorAPI(respuesta: Response): Promise<ErrorAPI> {
   if (esObjeto(cuerpo)) {
     if (typeof cuerpo.mensaje === "string") {
       mensaje = cuerpo.mensaje;
-    } else if (esObjeto(cuerpo.error) && typeof cuerpo.error.mensaje === "string") {
+    } else if (
+      esObjeto(cuerpo.error) &&
+      typeof cuerpo.error.mensaje === "string"
+    ) {
       mensaje = cuerpo.error.mensaje;
     }
   }
@@ -63,7 +66,10 @@ async function solicitarJSON<T>(
 }
 
 // Envía DELETE y devuelve undefined sin intentar leer un cuerpo.
-async function eliminarRecurso(ruta: string, token: string): Promise<undefined> {
+async function eliminarRecurso(
+  ruta: string,
+  token: string,
+): Promise<undefined> {
   const respuesta = await fetch(`${API_BASE}${ruta}`, {
     method: "DELETE",
     cache: "no-store",
@@ -179,6 +185,9 @@ export function actualizarAsignacion(
 }
 
 // Elimina una asignación sin leer la respuesta.
-export function eliminarAsignacion(token: string, id: number): Promise<undefined> {
+export function eliminarAsignacion(
+  token: string,
+  id: number,
+): Promise<undefined> {
   return eliminarRecurso(`/asignaciones/${id}`, token);
 }
