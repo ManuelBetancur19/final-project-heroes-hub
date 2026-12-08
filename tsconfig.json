@@ -14,6 +14,7 @@
   "include": [
     "labs/vite/src",
     "packages/dominio",
+    "scripts/**/*.ts",
     "playwright.config.ts"
   ]
 }

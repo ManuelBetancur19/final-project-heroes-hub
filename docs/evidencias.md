@@ -326,11 +326,15 @@ Pendiente: confirmar en el próximo despliegue de producción que Vercel espera 
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: publicar la app Next.js en Vercel, configurar la URL de la API v2, comprobar el catálogo y la salud de la API, probar rutas y operaciones, y registrar el procedimiento de rollback.
 
+Archivo y símbolo: `scripts/comprobarPublicacion.ts` (`comprobarPublicacion`); `package.json` (`check:publication`); `apps/web/lib/operaciones.ts` (operaciones de equipos); `docs/despliegue.md` (URL, variable, pruebas y estado del rollback).
+
+Prueba o captura: el checker del taller pasó. `npm run check:publication -- https://final-project-heroes-hub.vercel.app/ https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/` devolvió `lista: true`, frontend `200`, API `200`. El build, lint y typecheck terminaron correctamente. En una sesión privada registré/inicié sesión, creé un equipo, lo consulté por ID, lo actualicé con PATCH y comprobé la lista actualizada; al salir, `/equipos` pidió iniciar sesión. Las rutas directas `/catalogo`, `/heroes/1`, `/ingresar`, `/equipos`, `/coordinacion` y `/formacion/1` respondieron `200` sin sesión.
+
+Qué aprendí: aprendí a comprobar la app y la API con un script Node que devuelve ambos estados HTTP, y a probar operaciones autenticadas desde una sesión nueva. La sesión se conserva al navegar desde la app; abrir `/formacion/1` directamente reinició el estado en memoria.
+
+Pendiente: ninguno.
 ## Módulo 6 · Profesionalización frontend
 
 Archivo y símbolo:

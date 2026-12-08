@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build --config labs/vite/vite.config.ts",
     "preview": "vite preview --config labs/vite/vite.config.ts",
     "typecheck": "tsc --noEmit",
+    "check:publication": "node --experimental-strip-types scripts/comprobarPublicacion.ts",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test": "vitest run"
