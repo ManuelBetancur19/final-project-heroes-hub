@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { EnlaceHeroe } from "./EnlaceHeroe";
@@ -33,10 +34,39 @@ export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
       {heroesFiltrados.length === 0 ? (
         <p>Sin héroes que coincidan con la búsqueda.</p>
       ) : (
-        <ul>
+        <ul className="tarjetas-catalogo">
           {heroesFiltrados.map((heroe) => (
-            <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} />
+            <li className="tarjeta-catalogo" key={heroe.id}>
+              {heroe.arte ? (
+                <div className="marco-retrato" aria-hidden="true">
+                  <Image
+                    src={heroe.arte.retrato}
+                    alt=""
+                    width={heroe.arte.columnas * 160}
+                    height={heroe.arte.filas * 160}
+                    sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 320px"
+                    loading="lazy"
+                    style={{
+                      position: "absolute",
+                      width: `${heroe.arte.columnas * 100}%`,
+                      height: `${heroe.arte.filas * 100}%`,
+                      maxWidth: "none",
+                      left: `-${heroe.arte.columna * 100}%`,
+                      top: `-${heroe.arte.fila * 100}%`,
+                      objectFit: "fill",
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="marco-retrato sin-retrato" aria-hidden="true">
+                  Retrato no disponible
+                </div>
+              )}
+              <div className="datos-heroe">
+                <EnlaceHeroe heroe={heroe} />
+                <p>{heroe.rol}</p>
+                <p>{heroe.coste} créditos</p>
+              </div>
             </li>
           ))}
         </ul>

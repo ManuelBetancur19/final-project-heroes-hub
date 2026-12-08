@@ -68,6 +68,58 @@
   padding: var(--espacio-6, 2rem) var(--margen-pagina, 5%);
   font-size: var(--texto-sm, 0.8125rem);
 }
+.actualizar-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3, 0.75rem);
+  margin: var(--espacio-4, 1rem) 0;
+}
+.actualizar-catalogo p {
+  line-height: 1.5;
+}
+.tarjetas-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--espacio-5, 1.5rem);
+  margin-top: var(--espacio-4, 1rem);
+  padding: 0;
+  list-style: none;
+}
+.tarjeta-catalogo {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-borde, #d5ded6);
+  border-radius: var(--radio-md, 0.75rem);
+  background: var(--color-superficie, #fff);
+}
+.marco-retrato {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--color-fondo-suave, #edf1ed);
+}
+.sin-retrato {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+}
+.datos-heroe {
+  display: grid;
+  gap: var(--espacio-2, 0.5rem);
+  padding: var(--espacio-4, 1rem);
+}
+.datos-heroe a {
+  font-size: var(--texto-lg, 1.125rem);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.datos-heroe p {
+  line-height: 1.4;
+}
 @media (max-width: 900px) {
   .dos-columnas {
     grid-template-columns: 1fr;

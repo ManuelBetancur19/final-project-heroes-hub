@@ -290,10 +290,15 @@ Pendiente: ninguno.
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Requisito: reutilizar e invalidar la carga del catálogo público, medir el rendimiento antes y después en condiciones repetibles, optimizar imágenes y revisar el bundle.
+
+Archivo y símbolo: apps/web/lib/cacheCatalogo.ts (crearCacheCatalogo); apps/web/lib/catalogoPublico.ts (caché por página y registro de solicitudes); apps/web/app/catalogo/actions.ts (invalidación y recarga); apps/web/components/ActualizarCatalogo.tsx (botón Actualizar); apps/web/components/FiltrosCatalogo.tsx (next/image, tamaños y lazy loading); apps/web/next.config.ts (formatos de imagen); apps/web/package.json (script analyze); docs/performance.md (mediciones y análisis).
+
+Prueba o captura: npm run build y npm run analyze completaron. En el navegador comprobé catálogo, imágenes y actualización manual. Las pruebas del helper cubrieron reutilización de cargas concurrentes, invalidación, reintento y protección ante una respuesta antigua. Lighthouse 13.7.0, perfil móvil y throttling simulado: tres corridas antes y tres después; las medianas de LCP fueron 2188 ms y 1650 ms, TBT 113 ms y 78 ms, y transferencia 166851 y 216036 bytes. El reporte del bundle muestra 10 rutas; `/catalogo` informa un bundle cliente de 618333 bytes (243659 comprimidos). Detalles y límites en `docs/performance.md`.
+
+Qué aprendí / decisión propia: aprendí que una caché pública puede evitar solicitudes repetidas y que hay que invalidarla cuando se pide actualizar. También aprendí a comparar varias mediciones y a distinguir métricas de laboratorio como TBT de INP de campo.
+
+Pendiente: ninguno.
 
 ## Módulo 6 · Desarrollo asistido por IA
 

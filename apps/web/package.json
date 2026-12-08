@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "analyze": "next analyze --output --snapshot nexo-performance",
     "start": "next start",
     "lint": "eslint"
   },
