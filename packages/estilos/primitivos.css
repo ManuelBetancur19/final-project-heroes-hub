@@ -1,0 +1,23 @@
+/* Tokens primitivos de NEXO: valores base de color y tipografía. */
+:root {
+  --nexo-tinta-950: #091416;
+  --nexo-tinta-900: #0c181a;
+  --nexo-pino-800: #142426;
+  --nexo-pino-700: #1a2d2c;
+  --nexo-pino-600: #203833;
+  --nexo-pino-500: #304243;
+  --nexo-salvia-400: #6d897a;
+  --nexo-niebla-300: #a4b5b3;
+  --nexo-niebla-200: #c0d0c6;
+  --nexo-niebla-50: #eef1e8;
+  --nexo-lima-300: #c9ee85;
+  --nexo-lima-200: #def4b7;
+  --nexo-lima-100: #d3efaa;
+  --nexo-musgo-950: #142320;
+  --nexo-oro-300: #dfc48a;
+  --nexo-oro-200: #f3db9f;
+  --nexo-coral-400: #f19383;
+  --nexo-coral-200: #ffb5a9;
+  --nexo-fuente-texto: "DM Sans", system-ui, sans-serif;
+  --nexo-fuente-titulo: "Space Grotesk", system-ui, sans-serif;
+}
