@@ -14,12 +14,16 @@ type Props = {
 // Protege vistas privadas en el cliente; las escrituras siguen validadas por la API con Bearer.
 export function ProteccionSesion({ returnTo, rol, children }: Props) {
   const router = useRouter();
-  const { sesion } = useSesion();
+  const { sesion, cargandoSesion } = useSesion();
   const destino = `/ingresar?returnTo=${encodeURIComponent(returnTo)}`;
 
   useEffect(() => {
-    if (!sesion) router.replace(destino);
-  }, [destino, router, sesion]);
+    if (!cargandoSesion && !sesion) router.replace(destino);
+  }, [cargandoSesion, destino, router, sesion]);
+
+  if (cargandoSesion) {
+    return <p role="status" aria-live="polite">Restaurando tu sesión…</p>;
+  }
 
   if (!sesion) {
     return (

@@ -223,6 +223,30 @@ export function listarMisiones(
   );
 }
 
+// Recorre todas las páginas; la API puede mezclar misiones comunes y propias.
+export async function listarTodasMisiones(token: string): Promise<MisionAPI[]> {
+  const misiones: MisionAPI[] = [];
+  const visitadas = new Set<number>();
+  let pagina = 1;
+
+  while (!visitadas.has(pagina)) {
+    visitadas.add(pagina);
+    const respuesta = await listarMisiones(token, pagina);
+    misiones.push(...respuesta.results);
+
+    if (!respuesta.next) return misiones;
+
+    const siguiente = new URL(respuesta.next, `${API_BASE}/misiones`);
+    const numero = Number(siguiente.searchParams.get("pagina"));
+    if (!Number.isInteger(numero) || numero < 1) {
+      throw new Error("La API devolvió una página de misiones inválida.");
+    }
+    pagina = numero;
+  }
+
+  throw new Error("La API devolvió un ciclo de páginas de misiones.");
+}
+
 // La API confirma el rol de coordinador y valida la sesión en cada publicación.
 export function crearMision(
   token: string,

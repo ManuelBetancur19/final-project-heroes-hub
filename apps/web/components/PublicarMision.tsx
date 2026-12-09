@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import {
 } from "../lib/operaciones";
 import { obtenerLugares, type LugarAPI } from "../lib/servicios";
 import styles from "./PublicarMision.module.css";
+import { invalidarCampana } from "../app/actions/campana";
 
 // Estas son las opciones aceptadas por el contrato OpenAPI de la API docente.
 const rolesDisponibles = ["Vanguardia", "Control", "Soporte"] as const;
@@ -65,6 +67,7 @@ function mensajeError(error: unknown): string {
 
 // Formulario de publicación y listado confirmado por la API para la cuenta coordinadora.
 export function PublicarMision() {
+  const router = useRouter();
   const { sesion, limpiarSiNoAutorizado } = useSesion();
   const [lugares, setLugares] = useState<LugarAPI[]>([]);
   const [misiones, setMisiones] = useState<MisionAPI[]>([]);
@@ -147,6 +150,9 @@ export function PublicarMision() {
     try {
       const respuesta = await crearMision(sesion.token, validacion.data);
       const id = esMisionAPI(respuesta) ? respuesta.id : null;
+      // La portada se genera en servidor y se cachea; invalida su dato tras crear.
+      await invalidarCampana();
+      router.refresh();
       setConfirmacion(
         id ? `Misión publicada con ID ${id}.` : "Misión publicada por la API.",
       );

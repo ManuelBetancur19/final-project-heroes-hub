@@ -12,6 +12,10 @@
   background: var(--color-fondo-profundo);
 }
 
+.marcoAtlasCuadrado { aspect-ratio: 1; }
+
+.marcoTransparente { background: transparent; }
+
 .imagen {
   position: absolute;
   max-width: none;

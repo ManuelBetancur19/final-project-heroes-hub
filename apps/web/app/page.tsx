@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { TarjetaMision } from "../components/TarjetaMision";
+import {
+  CampanaMisiones,
+  CampanaProveedor,
+  ResumenCampana,
+} from "../components/CampanaMisiones";
 import { API_NEXO } from "../lib/config";
 import { cargarDatosCampana } from "../lib/catalogoServidor";
 import { IMAGEN_PORTADA_NEXO } from "../lib/imagenes";
@@ -10,12 +14,10 @@ import styles from "./page.module.css";
 export default async function Campana() {
   const catalogo = await cargarDatosCampana(API_NEXO);
   const primeraMision = catalogo.misiones[0];
-  const enlacePrimeraMision = primeraMision
-    ? `/formacion/${primeraMision.id}`
-    : "/catalogo";
 
   return (
-    <main className={styles.pagina}>
+    <CampanaProveedor misionesPublicas={catalogo.misiones}>
+      <main className={styles.pagina}>
       <section className={styles.portada} aria-labelledby="titulo-portada">
         <div className={styles.escena} aria-hidden="true">
           <Image
@@ -41,11 +43,11 @@ export default async function Campana() {
             Forma tu escuadrón. Protege la ciudad.
           </p>
           <Link
-            href={enlacePrimeraMision}
+            href="#misiones"
             className={`boton-primario ${styles.botonMision}`}
           >
-            {primeraMision ? "Elegir una misión" : "Ver catálogo"}{" "}
-            <span aria-hidden="true">↗</span>
+            {primeraMision ? "Elegir una misión" : "Ver misiones"}{" "}
+            <span aria-hidden="true">↓</span>
           </Link>
         </div>
 
@@ -56,9 +58,7 @@ export default async function Campana() {
               : "Sin misiones disponibles"}
           </span>
           <span>
-            {catalogo.agentes} {catalogo.agentes === 1 ? "agente" : "agentes"} ·{" "}
-            {catalogo.misiones.length}{" "}
-            {catalogo.misiones.length === 1 ? "misión" : "misiones"}
+            <ResumenCampana agentes={catalogo.agentes} />
           </span>
         </div>
       </section>
@@ -69,7 +69,11 @@ export default async function Campana() {
         <span>Reto 04 / Frontend</span>
       </div>
 
-      <section className={styles.misiones} aria-labelledby="titulo-misiones">
+      <section
+        id="misiones"
+        className={styles.misiones}
+        aria-labelledby="titulo-misiones"
+      >
         <div className={styles.encabezadoMisiones}>
           <div>
             <p className="kicker">01 / El objetivo</p>
@@ -81,24 +85,13 @@ export default async function Campana() {
           </p>
         </div>
 
-        {catalogo.misiones.length === 0 ? (
-          <p className={styles.sinMisiones} role="status">
-            La API no tiene misiones disponibles por ahora.
-          </p>
-        ) : (
-          <ul className={styles.grillaMisiones}>
-            {catalogo.misiones.map((mision) => (
-              <TarjetaMision
-                key={mision.id}
-                mision={mision}
-                lugar={catalogo.lugares.find(
-                  (lugar) => lugar.id === mision.lugarId,
-                )}
-              />
-            ))}
-          </ul>
-        )}
+        <CampanaMisiones
+          lugares={catalogo.lugares}
+          grillaClassName={styles.grillaMisiones}
+          vacioClassName={styles.sinMisiones}
+        />
       </section>
-    </main>
+      </main>
+    </CampanaProveedor>
   );
 }

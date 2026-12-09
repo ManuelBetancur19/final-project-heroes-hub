@@ -8,6 +8,8 @@ type Props = {
   sizes?: string;
   prioridad?: boolean;
   cuerpoCompleto?: boolean;
+  sinMarco?: boolean;
+  celdaCuadrada?: boolean;
 };
 
 // Recorta del atlas el retrato que describe la respuesta de la API.
@@ -17,6 +19,8 @@ export function RetratoHeroe({
   sizes = "(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 320px",
   prioridad = false,
   cuerpoCompleto = false,
+  sinMarco = false,
+  celdaCuadrada = false,
 }: Props) {
   const src = cuerpoCompleto
     ? (arte?.cuerpoCompleto ?? arte?.retrato)
@@ -32,7 +36,7 @@ export function RetratoHeroe({
 
   return (
     <div
-      className={`${styles.marco} ${cuerpoCompleto ? styles.marcoCompleto : ""}`}
+      className={`${styles.marco} ${cuerpoCompleto ? styles.marcoCompleto : ""} ${sinMarco ? styles.marcoTransparente : ""} ${celdaCuadrada ? styles.marcoAtlasCuadrado : ""}`}
     >
       <Image
         src={src}

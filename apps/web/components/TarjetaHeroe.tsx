@@ -8,17 +8,18 @@ import { RetratoHeroe } from "./RetratoHeroe";
 import { ExpedienteHeroe } from "./ExpedienteHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
-type Props = { heroe: Heroe };
+type Props = { heroe: Heroe; compacta?: boolean };
 
 // Presenta un héroe y permite agregar o retirar su ID del equipo compartido.
-export function TarjetaHeroe({ heroe }: Props) {
-  const { ids, despachar } = useEquipo();
+export function TarjetaHeroe({ heroe, compacta = false }: Props) {
+  const { ids, despachar, ocupado, idEnCambio } = useEquipo();
   const [expedienteAbierto, setExpedienteAbierto] = useState(false);
   const seleccionada = ids.includes(heroe.id);
   const equipoCompleto = !seleccionada && ids.length >= MAX_HEROES_EQUIPO;
   const cerrarExpediente = useCallback(() => setExpedienteAbierto(false), []);
 
   function alternarSeleccion() {
+    if (ocupado) return;
     despachar({
       tipo: seleccionada ? "retirar" : "añadir",
       id: heroe.id,
@@ -29,11 +30,12 @@ export function TarjetaHeroe({ heroe }: Props) {
   return (
     <>
       <article
-        className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}
+        className={`${styles.tarjeta} ${compacta ? styles.compacta : ""} ${seleccionada ? styles.seleccionada : ""}`}
       >
         <button
           className={styles.abrirExpediente}
           type="button"
+          disabled={ocupado}
           onClick={() => setExpedienteAbierto(true)}
           aria-label={`Ver expediente de ${heroe.nombre}`}
         >
@@ -41,6 +43,7 @@ export function TarjetaHeroe({ heroe }: Props) {
             arte={heroe.arte}
             nombre={heroe.nombre}
             cuerpoCompleto
+            celdaCuadrada
             sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 320px"
           />
           <span className={styles.rol}>{heroe.rol}</span>
@@ -84,9 +87,11 @@ export function TarjetaHeroe({ heroe }: Props) {
             className={`boton-primario ${styles.botonReclutar}`}
             onClick={alternarSeleccion}
             aria-pressed={seleccionada}
-            disabled={equipoCompleto}
+            disabled={equipoCompleto || ocupado}
           >
-            {seleccionada
+            {ocupado && idEnCambio === heroe.id
+              ? "Actualizando…"
+              : seleccionada
               ? "Retirar del equipo"
               : equipoCompleto
                 ? "Equipo completo"
@@ -100,7 +105,7 @@ export function TarjetaHeroe({ heroe }: Props) {
           onClose={cerrarExpediente}
           onRecruit={alternarSeleccion}
           onRecruitLabel={seleccionada ? "Retirar del equipo" : "Reclutar"}
-          onRecruitDisabled={equipoCompleto}
+          onRecruitDisabled={equipoCompleto || ocupado}
         />
       )}
     </>

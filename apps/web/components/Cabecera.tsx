@@ -18,7 +18,7 @@ const enlaces = [
 export function Cabecera() {
   const ruta = usePathname();
   const router = useRouter();
-  const { sesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
+  const { sesion, cargandoSesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
   const { ids } = useEquipo();
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalida, setErrorSalida] = useState("");
@@ -100,7 +100,11 @@ export function Cabecera() {
           </Link>
         </nav>
 
-        {sesion ? (
+        {cargandoSesion ? (
+          <div className={styles.sesion} role="status" aria-live="polite">
+            Comprobando sesión…
+          </div>
+        ) : sesion ? (
           <div className={styles.sesion}>
             <span className={styles.usuario}>{sesion.usuario.usuario}</span>
             <button

@@ -19,7 +19,7 @@ export function FormularioAcceso({
   returnTo?: string;
 }) {
   const router = useRouter();
-  const { sesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } =
+  const { sesion, cargandoSesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } =
     useSesion();
   const [modo, setModo] = useState<"ingresar" | "registrar">("ingresar");
   const [usuario, setUsuario] = useState("");
@@ -57,6 +57,10 @@ export function FormularioAcceso({
     } finally {
       setCargando(false);
     }
+  }
+
+  if (cargandoSesion) {
+    return <p role="status" aria-live="polite">Restaurando tu sesión…</p>;
   }
 
   if (sesion) {

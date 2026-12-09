@@ -16,6 +16,22 @@
   box-shadow: var(--sombra-elevada);
 }
 
+.compacta .abrirExpediente > :global(div) {
+  width: 9rem;
+  height: 9rem;
+}
+
+.compacta .cuerpo {
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+}
+
+.compacta .nombre { font-size: var(--texto-base); }
+.compacta .estadisticas { gap: var(--espacio-2); }
+.compacta .estadisticas dt { font-size: var(--texto-xs); }
+.compacta .estadisticas dd { height: var(--espacio-1); }
+.compacta .botonReclutar { min-height: 2.5rem; }
+
 .seleccionada {
   border-color: var(--color-acento);
   background: var(--color-superficie-activa);
@@ -23,15 +39,23 @@
 
 .abrirExpediente {
   position: relative;
-  display: block;
+  display: grid;
   width: 100%;
+  min-height: 11rem;
+  place-items: center;
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: var(--color-fondo-profundo);
+  background: radial-gradient(ellipse at 50% 78%, var(--color-superficie-activa), var(--color-fondo-profundo) 70%);
   color: var(--color-texto);
   text-align: left;
   cursor: pointer;
+}
+
+.abrirExpediente > :global(div) {
+  width: 10rem;
+  height: 10rem;
+  background: transparent;
 }
 
 .abrirExpediente:focus-visible,
@@ -153,6 +177,7 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   .tarjeta,

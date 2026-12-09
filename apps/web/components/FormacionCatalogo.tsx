@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import type { LugarCatalogo, MisionCatalogo } from "../lib/catalogoServidor";
 import { useEquipo } from "../context/equipo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { PanelEquipo } from "./PanelEquipo";
@@ -14,13 +15,17 @@ type Orden = "nombre" | "coste" | "potencia";
 export function FormacionCatalogo({
   heroes,
   misionId,
-  presupuesto,
+  mision,
+  lugar,
+  onVerMision,
 }: {
   heroes: Heroe[];
   misionId: number;
-  presupuesto: number;
+  mision: MisionCatalogo;
+  lugar?: LugarCatalogo;
+  onVerMision: () => void;
 }) {
-  const { ids } = useEquipo();
+  const { ids, ocupado } = useEquipo();
   const [busqueda, setBusqueda] = useState("");
   const [rolActivo, setRolActivo] = useState("Todos");
   const [orden, setOrden] = useState<Orden>("nombre");
@@ -31,6 +36,7 @@ export function FormacionCatalogo({
     () => [...new Set(heroes.map((heroe) => heroe.rol))],
     [heroes],
   );
+  const presupuestoDisponibleMision = mision.presupuesto;
   const costeSeleccionado = useMemo(
     () =>
       heroes
@@ -38,7 +44,7 @@ export function FormacionCatalogo({
         .reduce((total, heroe) => total + heroe.coste, 0),
     [heroes, ids],
   );
-  const presupuestoDisponible = presupuesto - costeSeleccionado;
+  const presupuestoDisponible = presupuestoDisponibleMision - costeSeleccionado;
 
   const visibles = useMemo(() => {
     const consulta = busqueda.trim().toLocaleLowerCase();
@@ -83,7 +89,11 @@ export function FormacionCatalogo({
   return (
     <ProteccionSesion returnTo={returnTo}>
       <div className={styles.distribucion}>
-        <section className={styles.seccion} aria-labelledby="titulo-arsenal">
+        <section
+          id="arsenal"
+          className={styles.seccion}
+          aria-labelledby="titulo-arsenal"
+        >
           <header className={styles.tituloSeccion}>
             <div>
               <p className="kicker">02 / El escuadrón</p>
@@ -100,6 +110,7 @@ export function FormacionCatalogo({
               <input
                 id="buscar-formacion"
                 type="search"
+                disabled={ocupado}
                 placeholder="Buscar por nombre o poder…"
                 value={busqueda}
                 onChange={(evento) => setBusqueda(evento.target.value)}
@@ -109,6 +120,7 @@ export function FormacionCatalogo({
               <label htmlFor="ordenar-formacion">Ordenar por</label>
               <select
                 id="ordenar-formacion"
+                disabled={ocupado}
                 value={orden}
                 onChange={(evento) => setOrden(evento.target.value as Orden)}
               >
@@ -130,6 +142,7 @@ export function FormacionCatalogo({
                   className={rolActivo === rol ? styles.rolActivo : ""}
                   key={rol}
                   type="button"
+                  disabled={ocupado}
                   aria-pressed={rolActivo === rol}
                   onClick={() => setRolActivo(rol)}
                 >
@@ -140,6 +153,7 @@ export function FormacionCatalogo({
             <label className={styles.presupuesto}>
               <input
                 type="checkbox"
+                disabled={ocupado}
                 checked={soloDentroPresupuesto}
                 onChange={(evento) =>
                   setSoloDentroPresupuesto(evento.target.checked)
@@ -165,13 +179,25 @@ export function FormacionCatalogo({
           ) : (
             <div className={styles.tarjetas}>
               {visibles.map((heroe) => (
-                <TarjetaHeroe key={heroe.id} heroe={heroe} />
+                <TarjetaHeroe key={heroe.id} heroe={heroe} compacta />
               ))}
             </div>
           )}
         </section>
-        <PanelEquipo misionId={misionId} heroes={heroes} />
+        <PanelEquipo
+          misionId={misionId}
+          heroes={heroes}
+          mision={mision}
+          lugar={lugar}
+          onVerMision={onVerMision}
+        />
       </div>
+      {ocupado && (
+        <p className={styles.cambioPendiente} role="status" aria-live="polite">
+          <span className={styles.indicadorCarga} aria-hidden="true" />
+          Actualizando el escuadrón…
+        </p>
+      )}
     </ProteccionSesion>
   );
 }

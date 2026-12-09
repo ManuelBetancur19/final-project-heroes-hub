@@ -130,10 +130,31 @@
 
 .tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: var(--espacio-4);
 }
+
+.cambioPendiente {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  width: fit-content;
+  margin: var(--espacio-3) 0 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.indicadorCarga {
+  width: var(--espacio-4);
+  aspect-ratio: 1;
+  border: 2px solid var(--color-borde-fuerte);
+  border-top-color: var(--color-acento);
+  border-radius: var(--radio-pildora);
+  animation: giro var(--duracion-lenta) linear infinite;
+}
+
+@keyframes giro { to { transform: rotate(1turn); } }
 
 .vacio {
   padding: var(--espacio-5);
@@ -146,6 +167,20 @@
   .distribucion {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .tarjetas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicadorCarga { animation: none; }
 }
 
 @media (max-width: 40rem) {
@@ -161,6 +196,10 @@
 
   .filtros {
     align-items: start;
+  }
+
+  .tarjetas {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .disponible {

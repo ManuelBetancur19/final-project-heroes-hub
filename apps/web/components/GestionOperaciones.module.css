@@ -1,0 +1,477 @@
+.contenedor {
+  display: grid;
+  gap: var(--espacio-5);
+}
+
+.cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+
+.cabecera h2,
+.cabecera p {
+  margin: 0;
+}
+
+.cabecera h2 {
+  font-size: var(--texto-titulo);
+}
+
+.cabecera p:last-child {
+  max-width: 55ch;
+  margin-block-start: var(--espacio-2);
+  color: var(--color-texto-suave);
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.resumen span {
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  padding-block-end: var(--espacio-3);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.pestana,
+.botonSecundario {
+  min-height: 2.75rem;
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  font: inherit;
+}
+
+.pestana:hover,
+.botonSecundario:hover {
+  border-color: var(--color-borde-fuerte);
+  color: var(--color-texto);
+}
+
+.pestanaActiva {
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.barraHerramientas,
+.controlesCatalogo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+  align-items: end;
+  gap: var(--espacio-3);
+}
+
+.barraHerramientas label,
+.controlesCatalogo label {
+  display: grid;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.barraHerramientas input,
+.barraHerramientas select,
+.controlesCatalogo input,
+.controlesCatalogo select,
+.nombreEquipo input,
+.formAsignacion select,
+.formAsignacion input,
+.accionesCard input,
+.accionesAsignacion input,
+.accionesAsignacion select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.barraHerramientas input::placeholder,
+.controlesCatalogo input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.barraHerramientas :focus-visible,
+.controlesCatalogo :focus-visible,
+.formCrear :focus-visible,
+.formAsignacion :focus-visible,
+.accionesCard :focus-visible,
+.accionesAsignacion :focus-visible,
+.pestana:focus-visible,
+.botonSecundario:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: var(--espacio-1);
+}
+
+.filtrosRoles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.filtrosRoles button {
+  min-height: 2.5rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--texto-sm);
+}
+
+.filtrosRoles button:hover,
+.filtrosRoles .filtroActivo {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.listaEquipos,
+.listaAsignaciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+.tarjetaEquipo,
+.tarjetaAsignacion {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.portadaEquipo {
+  position: relative;
+  display: grid;
+  min-height: 13rem;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      var(--color-superficie-activa),
+      transparent 60%
+    ),
+    var(--color-fondo-profundo);
+}
+
+.retratoEquipo {
+  width: min(38%, 8rem);
+  align-self: stretch;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+
+.portadaVacia {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+}
+
+.datosEquipo,
+.datosAsignacion {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+}
+
+.etiquetaEquipo {
+  margin: 0;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.nombreEquipoCard,
+.datosAsignacion h3 {
+  margin: 0;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.integrantesEquipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.integrantesEquipo li,
+.rolEquipo {
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-sm);
+  background: var(--color-superficie-activa);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.metricasEquipo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-2);
+  padding-block: var(--espacio-3);
+  border-block: 1px solid var(--color-borde);
+}
+
+.metricasEquipo div {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.metricasEquipo dt {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.metricasEquipo dd {
+  margin: 0;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-base);
+}
+
+.rolesEquipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.rolesEquipo > span:first-child {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.accionesCard,
+.accionesAsignacion {
+  padding-block-start: var(--espacio-2);
+  border-top: 1px solid var(--color-borde);
+}
+
+.accionesCard summary,
+.accionesAsignacion summary,
+.detalleEquipo summary {
+  color: var(--color-acento);
+  cursor: pointer;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.accionesCard form,
+.accionesAsignacion form {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-block-start: var(--espacio-3);
+}
+
+.accionesCard label,
+.accionesAsignacion label,
+.formCrear label {
+  display: grid;
+  gap: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.botonesAccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin-block-start: var(--espacio-2);
+}
+
+.botonesAccion button,
+.accionesCard button,
+.accionesAsignacion button {
+  min-height: 2.5rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-activa);
+  color: var(--color-texto);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--texto-sm);
+}
+
+.accionesCard button:hover,
+.accionesAsignacion button:hover,
+.botonesAccion button:hover {
+  border-color: var(--color-borde-fuerte);
+}
+
+.botonPeligro {
+  color: var(--color-peligro) !important;
+}
+
+.detalleEquipo,
+.resultadoConsulta {
+  margin-block-start: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.resultadoConsulta h4,
+.detalleEquipo h4 {
+  margin: 0 0 var(--espacio-2);
+}
+
+.formAsignacion,
+.crearEquipo {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.formAsignacion h3 {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.camposAsignacion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.mensaje,
+.error,
+.vacio {
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-activa);
+  color: var(--color-texto-suave);
+}
+
+.error {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.vacio {
+  display: grid;
+  gap: var(--espacio-3);
+  border-style: dashed;
+}
+
+.encabezadoSeccion {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+
+.encabezadoSeccion h2,
+.encabezadoSeccion p {
+  margin: 0;
+}
+
+.encabezadoSeccion h2 {
+  font-size: var(--texto-titulo);
+}
+
+.encabezadoSeccion p:last-child {
+  margin-block-start: var(--espacio-2);
+  color: var(--color-texto-suave);
+}
+
+.formCrear {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie-activa);
+}
+
+.nombreEquipo input {
+  margin-block-start: var(--espacio-2);
+}
+
+.contadorSeleccion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.formCrear > button {
+  min-height: 2.9rem;
+}
+
+.grillaHeroes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+.filtroActivo {
+  background: var(--color-acento) !important;
+  color: var(--color-sobre-acento) !important;
+}
+
+@media (max-width: 64rem) {
+  .listaEquipos,
+  .listaAsignaciones,
+  .grillaHeroes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .cabecera,
+  .encabezadoSeccion {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .barraHerramientas,
+  .controlesCatalogo,
+  .camposAsignacion,
+  .formCrear {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listaEquipos,
+  .listaAsignaciones,
+  .grillaHeroes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
