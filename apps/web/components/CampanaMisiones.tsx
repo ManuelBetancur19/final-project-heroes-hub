@@ -80,10 +80,11 @@ export function CampanaProveedor({
   useEffect(() => {
     let cancelado = false;
     if (cargandoSesion || !token) return;
+    const tokenSesion = token;
 
     async function cargarMisionesCuenta() {
       try {
-        const recibidas: unknown[] = await listarTodasMisiones(token);
+        const recibidas: unknown[] = await listarTodasMisiones(tokenSesion);
         if (cancelado) return;
 
         const validas = recibidas.filter(esMisionAPI);
@@ -96,7 +97,7 @@ export function CampanaProveedor({
           rolesRequeridos: mision.rolesRequeridos,
         }));
         setCargaCuenta({
-          token,
+          token: tokenSesion,
           misiones,
           error:
             validas.length === recibidas.length
@@ -107,7 +108,7 @@ export function CampanaProveedor({
         if (cancelado) return;
         limpiarSiNoAutorizado(errorRecibido);
         setCargaCuenta({
-          token,
+          token: tokenSesion,
           misiones: [],
           error:
             errorRecibido instanceof Error

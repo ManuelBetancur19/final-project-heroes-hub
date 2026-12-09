@@ -83,7 +83,9 @@ function esLugarCatalogo(valor: unknown): valor is LugarCatalogo {
 export async function cargarDatosCampana(api: string): Promise<DatosCampana> {
   const apiNormalizada = api.replace(/\/+$/, "");
   const respuesta = await fetch(`${apiNormalizada}/catalogo`, {
-    next: { revalidate: 60 },
+    // La campaña depende de un servicio externo: se consulta en runtime para
+    // que el build no necesite que la API docente esté disponible.
+    cache: "no-store",
   });
 
   if (!respuesta.ok) {
