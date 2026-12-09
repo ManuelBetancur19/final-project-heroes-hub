@@ -2,6 +2,9 @@ import { API_NEXO } from "./config";
 
 export type MisionGraphQL = {
   nombre: string;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
   lugar: { nombre: string };
   heroes: { id: number; nombre: string; rol: string }[];
 };
@@ -30,6 +33,16 @@ function mensajesGraphQL(valor: unknown): string[] {
     .filter(esObjeto)
     .map((error) => error.message)
     .filter((mensaje): mensaje is string => typeof mensaje === "string");
+}
+
+function statusGraphQL(valor: unknown): number | null {
+  if (!esObjeto(valor) || !Array.isArray(valor.errors)) return null;
+  for (const error of valor.errors) {
+    if (!esObjeto(error) || !esObjeto(error.extensions)) continue;
+    const status = error.extensions.status;
+    if (typeof status === "number" && Number.isInteger(status)) return status;
+  }
+  return null;
 }
 
 function crearErrorGraphQL(mensaje: string): ErrorGraphQL {
@@ -73,6 +86,15 @@ async function enviarGraphQL(
   }
 
   const errores = mensajesGraphQL(cuerpo);
+  if (errores.length > 0 && statusGraphQL(cuerpo) !== null) {
+    const status = statusGraphQL(cuerpo)!;
+    const mensaje = errores.join("; ");
+    const error: ErrorHTTP = Object.assign(new Error(mensaje), {
+      status,
+      mensaje,
+    });
+    throw error;
+  }
   if (errores.length > 0) {
     throw crearErrorGraphQL(errores.join("; "));
   }
@@ -95,6 +117,12 @@ function esMision(valor: unknown): valor is MisionGraphQL {
 
   return (
     typeof valor.nombre === "string" &&
+    typeof valor.presupuesto === "number" &&
+    Number.isFinite(valor.presupuesto) &&
+    typeof valor.objetivo === "number" &&
+    Number.isFinite(valor.objetivo) &&
+    Array.isArray(valor.rolesRequeridos) &&
+    valor.rolesRequeridos.every((rol) => typeof rol === "string") &&
     typeof valor.lugar.nombre === "string" &&
     valor.heroes.every(
       (heroe) =>
@@ -115,6 +143,9 @@ export async function consultarMision(
     query ConsultarMision($id: Int!) {
       mision(id: $id) {
         nombre
+        presupuesto
+        objetivo
+        rolesRequeridos
         lugar { nombre }
         heroes { id nombre rol }
       }

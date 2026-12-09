@@ -11,6 +11,8 @@ export default defineConfig([
       "node_modules/**",
       "**/dist/**",
       "**/.next/**",
+      "playwright-report/**",
+      "test-results/**",
     ],
   },
   {

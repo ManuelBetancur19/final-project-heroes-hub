@@ -1,0 +1,27 @@
+.marco {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--color-fondo-suave);
+}
+
+.marcoCompleto {
+  aspect-ratio: 3 / 4;
+  background: var(--color-fondo-profundo);
+}
+
+.imagen {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+}
+
+.sinImagen {
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-4);
+  color: var(--color-texto-suave);
+  text-align: center;
+}

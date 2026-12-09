@@ -1,0 +1,52 @@
+/* Utilidades de estructura compartidas por las rutas de la aplicación Next.js. */
+.pagina {
+  width: min(calc(100% - var(--espacio-6)), var(--ancho-maximo));
+  margin-inline: auto;
+  padding-block: var(--espacio-6) var(--espacio-8);
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 21.25rem);
+  align-items: start;
+  gap: var(--espacio-6);
+}
+
+.pie-app {
+  padding: var(--espacio-6) var(--margen-pagina);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.actualizar-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-block: var(--espacio-4);
+}
+
+.actualizar-catalogo p {
+  line-height: var(--altura-linea);
+}
+
+.catalogo,
+.tarjetas-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--espacio-5);
+}
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-block: var(--espacio-5);
+}
+
+@media (max-width: 56rem) {
+  .dos-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

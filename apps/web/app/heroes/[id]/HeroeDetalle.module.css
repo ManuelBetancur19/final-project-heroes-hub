@@ -1,0 +1,77 @@
+.expediente {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espacio-6);
+  margin-block-start: var(--espacio-4);
+}
+
+.retrato {
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.contenido h1,
+.contenido h2,
+.contenido p {
+  margin: 0;
+}
+
+.rol {
+  color: var(--color-acento);
+  font-weight: 700;
+}
+
+.coste {
+  color: var(--color-texto-suave);
+}
+
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.estadisticas div {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.estadisticas dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.estadisticas dd {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+}
+
+@media (max-width: 48rem) {
+  .expediente {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .retrato {
+    max-width: 28rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .estadisticas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -292,7 +292,7 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         )}
         {resultado !== null && (
           <div role="status">
-            <p>El equipo se guardó. Respuesta de la API:</p>
+            <p>Equipo guardado. Respuesta de la API:</p>
             <pre>{JSON.stringify(resultado, null, 2)}</pre>
           </div>
         )}

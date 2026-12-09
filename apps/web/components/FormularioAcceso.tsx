@@ -10,9 +10,14 @@ import {
   type Credenciales,
 } from "../lib/autenticacion";
 import { useSesion } from "../context/sesion";
+import styles from "./FormularioAcceso.module.css";
 
 // Permite crear una cuenta operadora o iniciar sesión con una cuenta existente.
-export function FormularioAcceso() {
+export function FormularioAcceso({
+  returnTo = "/equipos",
+}: {
+  returnTo?: string;
+}) {
   const router = useRouter();
   const { sesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } =
     useSesion();
@@ -39,7 +44,7 @@ export function FormularioAcceso() {
       // Confirma el token consultando el usuario actual antes de guardarlo.
       const usuarioActual = await obtenerUsuarioActual(sesionRecibida.token);
       guardarSesion({ ...sesionRecibida, usuario: usuarioActual });
-      router.push("/equipos");
+      router.push(returnTo);
       router.refresh();
     } catch (errorRecibido) {
       // Si el servidor rechazó un token, se elimina la sesión del Context.
@@ -56,27 +61,31 @@ export function FormularioAcceso() {
 
   if (sesion) {
     return (
-      <section>
-        <p role="status">Sesión iniciada como {sesion.usuario.usuario}.</p>
-        <Link href="/equipos">Ir a Mis equipos</Link>
+      <section className={styles.contenedor}>
+        <p className={styles.estado} role="status">
+          Sesión iniciada como {sesion.usuario.usuario}.
+        </p>
+        <Link className={`boton-primario ${styles.continuar}`} href={returnTo}>
+          Continuar
+        </Link>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="titulo-acceso">
+    <section className={styles.contenedor} aria-labelledby="titulo-acceso">
       <h1 id="titulo-acceso">
         {modo === "registrar" ? "Crear cuenta" : "Ingresar"}
       </h1>
-      <p>
+      <p className={styles.descripcion}>
         {modo === "registrar"
           ? "El registro crea una cuenta de operador."
           : "Ingresa con tu cuenta de NEXO."}
       </p>
 
-      <form onSubmit={enviar}>
-        <div>
-          <label htmlFor="usuario">Usuario</label>
+      <form className={`${styles.formulario} superficie`} onSubmit={enviar}>
+        <div className={styles.campo}>
+          <label htmlFor="usuario">Alias</label>
           <input
             id="usuario"
             name="usuario"
@@ -86,7 +95,7 @@ export function FormularioAcceso() {
             required
           />
         </div>
-        <div>
+        <div className={styles.campo}>
           <label htmlFor="clave">Clave</label>
           <input
             id="clave"
@@ -101,14 +110,18 @@ export function FormularioAcceso() {
           />
         </div>
 
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
         {cargando && (
-          <p role="status">
+          <p className={styles.estado} role="status">
             {modo === "registrar" ? "Creando cuenta…" : "Ingresando…"}
           </p>
         )}
 
-        <button type="submit" disabled={cargando}>
+        <button className="boton-primario" type="submit" disabled={cargando}>
           {cargando
             ? "Espera…"
             : modo === "registrar"
@@ -117,10 +130,11 @@ export function FormularioAcceso() {
         </button>
       </form>
 
-      <p>
+      <p className={styles.estado}>
         {modo === "registrar" ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"}{" "}
         <button
           type="button"
+          className={styles.alternar}
           onClick={() => {
             setModo(modo === "registrar" ? "ingresar" : "registrar");
             setError("");

@@ -6,8 +6,11 @@ export type Heroe = {
   fuerza: number;
   inteligencia: number;
   velocidad: number;
+  poder?: string;
+  descripcion?: string;
   arte?: {
     retrato: string;
+    cuerpoCompleto?: string;
     columna: number;
     fila: number;
     columnas: number;

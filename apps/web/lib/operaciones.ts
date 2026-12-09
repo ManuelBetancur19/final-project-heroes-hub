@@ -3,6 +3,22 @@ import { API_NEXO } from "./config";
 type ErrorAPI = Error & { status: number; mensaje: string };
 type Objeto = Record<string, unknown>;
 
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+};
+
+export type MisionAPI = EntradaMision & { id: number };
+export type PaginaMisiones = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: MisionAPI[];
+};
+
 const API_BASE = API_NEXO.replace(/\/+$/, "");
 
 function esObjeto(valor: unknown): valor is Objeto {
@@ -190,4 +206,31 @@ export function eliminarAsignacion(
   id: number,
 ): Promise<undefined> {
   return eliminarRecurso(`/asignaciones/${id}`, token);
+}
+
+// Lista misiones comunes y las publicadas por la cuenta coordinadora autenticada.
+export function listarMisiones(
+  token: string,
+  pagina = 1,
+): Promise<PaginaMisiones> {
+  if (!Number.isInteger(pagina) || pagina < 1) {
+    throw new Error("El número de página debe ser un entero positivo");
+  }
+  const consulta = new URLSearchParams({ pagina: String(pagina) });
+  return solicitarJSON<PaginaMisiones>(
+    `/misiones?${consulta.toString()}`,
+    token,
+  );
+}
+
+// La API confirma el rol de coordinador y valida la sesión en cada publicación.
+export function crearMision(
+  token: string,
+  datos: EntradaMision,
+): Promise<unknown> {
+  return solicitarJSON<unknown>("/misiones", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
 }

@@ -1,5 +1,5 @@
-/* La tarjeta usa la paleta, la escala y el movimiento definidos en los tokens. */
 .tarjeta {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
@@ -12,7 +12,7 @@
 
 .tarjeta:hover {
   border-color: var(--color-borde-fuerte);
-  transform: translateY(-3px);
+  transform: translateY(calc(-1 * var(--espacio-1)));
   box-shadow: var(--sombra-elevada);
 }
 
@@ -21,41 +21,143 @@
   background: var(--color-superficie-activa);
 }
 
-.cuerpo {
-  display: grid;
-  gap: var(--espacio-3);
-  padding: var(--espacio-5);
+.abrirExpediente {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrirExpediente:focus-visible,
+.botonReclutar:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: calc(-1 * var(--espacio-1));
 }
 
 .rol {
+  position: absolute;
+  inset-block-start: var(--espacio-3);
+  inset-inline-start: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 88%, transparent);
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.verExpediente {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: var(--espacio-4);
+  background: linear-gradient(transparent, var(--color-fondo-profundo));
+  color: var(--color-acento);
+  font-weight: 700;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4);
+}
+
+.identidad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.identidad p,
+.nombre {
   margin: 0;
-  color: var(--color-texto-suave);
+}
+
+.poder {
+  color: var(--color-texto-tenue);
   font-size: var(--texto-xs);
 }
 
 .nombre {
-  margin: var(--espacio-1) 0 var(--espacio-4);
+  margin-block-start: var(--espacio-1);
   color: var(--color-texto);
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
   line-height: var(--altura-linea-titulo);
 }
 
-.nombre a {
-  color: inherit;
-  text-decoration: none;
+.coste {
+  display: grid;
+  justify-items: end;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
 }
 
-.nombre a:hover {
-  color: var(--color-acento);
+.coste small {
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-xs);
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.estadisticas > div {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.estadisticas dt {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.estadisticas dt strong {
+  color: var(--color-texto);
+}
+
+.estadisticas dd {
+  height: var(--espacio-2);
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-activa);
+}
+
+.estadisticas dd span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-acento);
+}
+
+.botonReclutar {
+  width: 100%;
+}
+
+.botonReclutar:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tarjeta {
-    transition: none;
-  }
-
+  .tarjeta,
   .tarjeta:hover {
     transform: none;
+    transition: none;
   }
 }

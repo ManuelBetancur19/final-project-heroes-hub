@@ -4,12 +4,15 @@ export type Accion =
   | { tipo: "retirar"; id: number }
   | { tipo: "vaciar" };
 
+// Límite compartido por el reducer y las pantallas que explican el equipo.
+export const MAX_HEROES_EQUIPO = 4;
+
 // Actualiza la lista de IDs sin modificar el arreglo recibido.
 export function equipoReducer(estado: number[], accion: Accion): number[] {
   switch (accion.tipo) {
     case "añadir":
-      // Evita agregar IDs repetidos o superar el límite de cuatro integrantes.
-      if (estado.includes(accion.id) || estado.length >= 4) {
+      // Evita agregar IDs repetidos o superar el límite del equipo.
+      if (estado.includes(accion.id) || estado.length >= MAX_HEROES_EQUIPO) {
         return estado;
       }
 

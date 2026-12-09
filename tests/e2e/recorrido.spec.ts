@@ -27,12 +27,6 @@ const alias = process.env.NEXO_ALIAS;
 const clave = process.env.NEXO_CLAVE;
 
 test.describe("Recorrido completo de NEXO", () => {
-  // Omite el recorrido si no se configuraron credenciales de prueba.
-  test.skip(
-    !alias || !clave,
-    "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.",
-  );
-
   async function ingresar(page: Page) {
     await page.goto("/ingresar");
     await page.getByLabel(textos.alias).fill(alias!);
@@ -47,6 +41,10 @@ test.describe("Recorrido completo de NEXO", () => {
   test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({
     page,
   }) => {
+    test.skip(
+      !alias || !clave,
+      "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.",
+    );
     const nombre = `Prueba ${Date.now().toString(36)}`;
     const nuevoNombre = `${nombre} editado`;
 
@@ -115,5 +113,16 @@ test.describe("Recorrido completo de NEXO", () => {
         page.getByRole("link", { name: textos.ingresar }),
       ).toBeVisible();
     });
+  });
+
+  test("redirige la selección directa al login sin sesión", async ({
+    page,
+  }) => {
+    await page.goto("/formacion/1");
+    await expect(page).toHaveURL(/\/ingresar\?returnTo=%2Fformacion%2F1$/);
+    await expect(page.getByLabel(textos.alias)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: textos.reclutar }),
+    ).toHaveCount(0);
   });
 });
