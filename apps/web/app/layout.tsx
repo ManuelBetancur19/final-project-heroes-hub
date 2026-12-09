@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
+import { DM_Sans, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
 
-// Paso 35: agrega aquí DM Sans y Space Grotesk con next/font y pon sus variables
-// en la etiqueta <html>. El taller muestra el código en «Cómo conectarlo con la aplicación».
+// next/font descarga las fuentes durante el build y expone variables CSS locales.
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--fuente-dm-sans",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--fuente-space-grotesk",
+});
 
 export const metadata: Metadata = {
   title: "NEXO · Central de héroes",
@@ -15,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${dmSans.variable} ${spaceGrotesk.variable}`}>
       <body>
         <Proveedores>
           <Cabecera />

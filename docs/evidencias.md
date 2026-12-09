@@ -146,7 +146,9 @@ Comprobación visual: abrí `http://localhost:5173` en Chrome. Con el tamaño de
 
 Contraste comprobable de la paleta: `packages/estilos/contraste.ts` exporta `luminancia`, `contraste` y `cumpleAA`, y `tests/contraste.test.ts` protege los pares de texto, superficie, acento lima y tema oro con los umbrales AA de WCAG. `npx vitest run tests/contraste.test.ts` pasó seis pruebas; `npm test` pasó 19 pruebas, `npm run typecheck` y `npm run lint` terminaron correctamente, y Prettier validó los archivos modificados. El borde normal `#304243` sobre el fondo `#0c181a` tiene una razón de solo 1.71:1; por eso los campos que necesitan un límite claramente visible deben usar `--color-borde-fuerte` (`#6d897a`) en vez de `--color-borde`.
 
-Pendiente: ninguno para este tema.
+Integración de tokens en Next.js: `apps/web/app/globals.css` importa primitivos, escalas, semánticos y base en ese orden; `apps/web/app/layout.tsx` conecta DM Sans y Space Grotesk con `next/font` y sus variables CSS. El comprobador del paso 35 pasó y `cd apps/web && npm run build` terminó correctamente. Intenté abrir la app en Chrome, pero `localhost:3002` respondió con `ERR_CONNECTION_TIMED_OUT`; además la portada actual conserva un marcador de contenido y todavía no renderiza un botón primario para comparar visualmente.
+
+Pendiente: comprobar en Chrome el fondo y la tipografía de la app Next.js cuando el servidor local sea accesible, y comparar el botón primario después de que la portada lo renderice.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
