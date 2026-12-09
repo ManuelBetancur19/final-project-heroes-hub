@@ -20,6 +20,11 @@ import {
 import { TarjetaMision } from "./TarjetaMision";
 
 type DatosCampana = { misiones: MisionCatalogo[]; error: string };
+type CargaMisionesCuenta = {
+  token: string;
+  misiones: MisionCatalogo[];
+  error: string;
+};
 type PropsProveedor = {
   misionesPublicas: MisionCatalogo[];
   children: ReactNode;
@@ -68,48 +73,47 @@ export function CampanaProveedor({
   children,
 }: PropsProveedor) {
   const { sesion, cargandoSesion, limpiarSiNoAutorizado } = useSesion();
-  const [misionesCuenta, setMisionesCuenta] = useState<MisionCatalogo[]>([]);
-  const [error, setError] = useState("");
+  const token = sesion?.token;
+  const [cargaCuenta, setCargaCuenta] =
+    useState<CargaMisionesCuenta | null>(null);
 
   useEffect(() => {
     let cancelado = false;
-
-    if (cargandoSesion) return;
-    if (!sesion) {
-      setMisionesCuenta([]);
-      setError("");
-      return;
-    }
+    if (cargandoSesion || !token) return;
 
     async function cargarMisionesCuenta() {
       try {
-        const recibidas: unknown[] = await listarTodasMisiones(sesion.token);
+        const recibidas: unknown[] = await listarTodasMisiones(token);
         if (cancelado) return;
 
         const validas = recibidas.filter(esMisionAPI);
-        setError(
-          validas.length === recibidas.length
-            ? ""
-            : "Algunas misiones de la cuenta tienen un formato inválido.",
-        );
-        setMisionesCuenta(
-          validas.map((mision) => ({
-            id: mision.id,
-            nombre: mision.nombre,
-            lugarId: mision.lugarId,
-            presupuesto: mision.presupuesto,
-            objetivo: mision.objetivo,
-            rolesRequeridos: mision.rolesRequeridos,
-          })),
-        );
+        const misiones = validas.map((mision) => ({
+          id: mision.id,
+          nombre: mision.nombre,
+          lugarId: mision.lugarId,
+          presupuesto: mision.presupuesto,
+          objetivo: mision.objetivo,
+          rolesRequeridos: mision.rolesRequeridos,
+        }));
+        setCargaCuenta({
+          token,
+          misiones,
+          error:
+            validas.length === recibidas.length
+              ? ""
+              : "Algunas misiones de la cuenta tienen un formato inválido.",
+        });
       } catch (errorRecibido) {
         if (cancelado) return;
         limpiarSiNoAutorizado(errorRecibido);
-        setError(
-          errorRecibido instanceof Error
-            ? `No se pudieron actualizar las misiones de tu cuenta: ${errorRecibido.message}`
-            : "No se pudieron actualizar las misiones de tu cuenta.",
-        );
+        setCargaCuenta({
+          token,
+          misiones: [],
+          error:
+            errorRecibido instanceof Error
+              ? `No se pudieron actualizar las misiones de tu cuenta: ${errorRecibido.message}`
+              : "No se pudieron actualizar las misiones de tu cuenta.",
+        });
       }
     }
 
@@ -117,15 +121,17 @@ export function CampanaProveedor({
     return () => {
       cancelado = true;
     };
-  }, [cargandoSesion, limpiarSiNoAutorizado, sesion]);
+  }, [cargandoSesion, limpiarSiNoAutorizado, token]);
 
   const datos = useMemo(() => {
+    const cuentaActual =
+      token && cargaCuenta?.token === token ? cargaCuenta : null;
     const porId = new Map<number, MisionCatalogo>(
       misionesPublicas.map((mision) => [mision.id, mision]),
     );
 
-    if (sesion && !cargandoSesion) {
-      for (const mision of misionesCuenta) {
+    if (cuentaActual && !cargandoSesion) {
+      for (const mision of cuentaActual.misiones) {
         const existente = porId.get(mision.id);
         porId.set(mision.id, existente ? { ...mision, ...existente } : mision);
       }
@@ -133,9 +139,9 @@ export function CampanaProveedor({
 
     return {
       misiones: [...porId.values()].sort((a, b) => a.id - b.id),
-      error,
+      error: cuentaActual?.error ?? "",
     };
-  }, [cargandoSesion, error, misionesCuenta, misionesPublicas, sesion]);
+  }, [cargaCuenta, cargandoSesion, misionesPublicas, token]);
 
   return (
     <CampanaContext.Provider value={datos}>{children}</CampanaContext.Provider>

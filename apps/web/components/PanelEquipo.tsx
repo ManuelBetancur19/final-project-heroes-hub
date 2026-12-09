@@ -29,6 +29,12 @@ type Props = {
   onVerMision: () => void;
 };
 type DatosEquipo = z.infer<typeof equipoSchema>;
+type CargaEquiposGuardados = {
+  token: string;
+  equipos: Equipo[];
+  error: string;
+};
+type ErrorSeleccionEquipo = { token: string; mensaje: string };
 type ErrorSolicitud =
   | { tipo: "formato"; mensaje: string }
   | { tipo: "http"; status: number; mensaje: string }
@@ -116,6 +122,7 @@ export function PanelEquipo({
 }: Props) {
   const { ids, despachar, ocupado } = useEquipo();
   const { sesion, limpiarSiNoAutorizado } = useSesion();
+  const token = sesion?.token;
   const [errorServidor, setErrorServidor] = useState<ErrorSolicitud | null>(
     null,
   );
@@ -134,9 +141,21 @@ export function PanelEquipo({
   const [errorListaAsignaciones, setErrorListaAsignaciones] =
     useState<ErrorSolicitud | null>(null);
   const [asignando, setAsignando] = useState(false);
-  const [equiposGuardados, setEquiposGuardados] = useState<Equipo[]>([]);
-  const [cargandoEquipos, setCargandoEquipos] = useState(false);
-  const [errorEquiposGuardados, setErrorEquiposGuardados] = useState("");
+  const [cargaEquiposGuardados, setCargaEquiposGuardados] =
+    useState<CargaEquiposGuardados | null>(null);
+  const [errorSeleccionEquipo, setErrorSeleccionEquipo] =
+    useState<ErrorSeleccionEquipo | null>(null);
+  const cargaActual =
+    token && cargaEquiposGuardados?.token === token
+      ? cargaEquiposGuardados
+      : null;
+  const equiposGuardados = cargaActual?.equipos ?? [];
+  const cargandoEquipos = Boolean(token && !cargaActual);
+  const errorEquiposGuardados =
+    cargaActual?.error ||
+    (token && errorSeleccionEquipo?.token === token
+      ? errorSeleccionEquipo.mensaje
+      : "");
   const [equipoGuardadoId, setEquipoGuardadoId] = useState("");
   const { presupuesto, objetivo, rolesRequeridos } = {
     presupuesto: mision.presupuesto,
@@ -185,43 +204,44 @@ export function PanelEquipo({
 
   // Permite recuperar equipos guardados por la cuenta autenticada para esta misión.
   useEffect(() => {
-    if (!sesion) return;
+    if (!token) return;
     let cancelado = false;
-    setCargandoEquipos(true);
-    setErrorEquiposGuardados("");
-    listarEquipos(sesion.token)
+    listarEquipos(token)
       .then((respuesta) => {
         if (cancelado) return;
         const interpretados = respuesta.map(interpretarEquipo);
-        setEquiposGuardados(
-          interpretados.flatMap((item) => (item.ok ? [item.equipo] : [])),
-        );
-        if (interpretados.some((item) => !item.ok)) {
-          setErrorEquiposGuardados(
-            "Algunos equipos guardados tienen un formato inválido.",
-          );
-        }
+        setCargaEquiposGuardados({
+          token,
+          equipos: interpretados.flatMap((item) =>
+            item.ok ? [item.equipo] : [],
+          ),
+          error: interpretados.some((item) => !item.ok)
+            ? "Algunos equipos guardados tienen un formato inválido."
+            : "",
+        });
       })
       .catch((errorRecibido: unknown) => {
         if (cancelado) return;
         limpiarSiNoAutorizado(errorRecibido);
-        setErrorEquiposGuardados(
-          errorRecibido instanceof Error
-            ? errorRecibido.message
-            : "No se pudieron cargar los equipos guardados.",
-        );
-      })
-      .finally(() => {
-        if (!cancelado) setCargandoEquipos(false);
+        setCargaEquiposGuardados({
+          token,
+          equipos: [],
+          error:
+            errorRecibido instanceof Error
+              ? errorRecibido.message
+              : "No se pudieron cargar los equipos guardados.",
+        });
       });
     return () => {
       cancelado = true;
     };
-  }, [limpiarSiNoAutorizado, sesion]);
+  }, [limpiarSiNoAutorizado, token]);
 
   function seleccionarEquipoGuardado(valor: string) {
     setEquipoGuardadoId(valor);
-    setErrorEquiposGuardados("");
+    setErrorSeleccionEquipo(
+      token ? { token, mensaje: "" } : null,
+    );
     if (!valor) {
       setResultado(null);
       despachar({ tipo: "vaciar" });
@@ -229,7 +249,12 @@ export function PanelEquipo({
     }
     const equipo = equiposGuardados.find((item) => item.id === Number(valor));
     if (!equipo) {
-      setErrorEquiposGuardados("No se encontró ese equipo guardado.");
+      if (token) {
+        setErrorSeleccionEquipo({
+          token,
+          mensaje: "No se encontró ese equipo guardado.",
+        });
+      }
       return;
     }
     const idsDisponibles = new Set(heroes.map((heroe) => heroe.id));
@@ -237,9 +262,13 @@ export function PanelEquipo({
       (id) => !idsDisponibles.has(id),
     );
     if (integrantesDesconocidos.length > 0) {
-      setErrorEquiposGuardados(
-        "No se puede cargar este equipo: algunos héroes ya no están en el catálogo.",
-      );
+      if (token) {
+        setErrorSeleccionEquipo({
+          token,
+          mensaje:
+            "No se puede cargar este equipo: algunos héroes ya no están en el catálogo.",
+        });
+      }
       return;
     }
     despachar({ tipo: "cargar", ids: equipo.integrantes });
