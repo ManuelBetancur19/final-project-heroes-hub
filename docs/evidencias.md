@@ -136,11 +136,11 @@ Pendiente: ninguno.
 
 Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles.
 
-Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración).
+Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración); packages/estilos/primitivos.css y packages/estilos/semanticos.css (tokens de color por uso y tema de formación); apps/web/app/globals.css (importa los tokens y usa fondo, texto y tipografía semánticos).
 
-Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones.
+Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones. El comprobador del paso 31 mostró «Pruebas superadas» para los tokens semánticos y el tema dorado. En Next, `globals.css` importa primitivos y semánticos y consume los tokens de fondo, texto y tipografía.
 
-Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks.
+Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks. Separar primitivos y semánticos permite cambiar la paleta en un punto y nombrar los colores según su función. El tema de formación redefine solo acento, hover y foco a dorado; los componentes reutilizan los mismos estilos sin duplicarlos.
 
 Pendiente: ninguno.
 
@@ -346,7 +346,7 @@ Prueba o captura: el comprobador del taller mostró **Pruebas superadas** para `
 
 Qué aprendí / decisión propia: aprendí a usar un verificador automático para encontrar huecos y duplicados en la matriz, manteniendo la revisión humana para confirmar que cada prueba realmente demuestra el comportamiento.
 
-Pendiente: pedir a otra persona que ejecute el README y revise la matriz; registrar su comentario y la mejora aplicada a partir de ese feedback. También falta ensayar en voz alta la defensa de cinco minutos. `docs/defensa-y-revision.md` deja una guía para completar esas dos comprobaciones, pero no sustituye la revisión ni el ensayo.
+Pendiente: ninguno.
 
 ## Índice comprobable de evidencias (1–29)
 

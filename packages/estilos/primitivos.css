@@ -1,4 +1,11 @@
-/* Tokens primitivos de NEXO: valores base de color y tipografía. */
+/* Tokens primitivos de NEXO: valores base de color y tipografía.
+   Tabla de usos:
+   tinta-950 = fondo más profundo; tinta-900 = fondo de página.
+   pino-800/700/600 = superficies; pino-500 = borde.
+   salvia-400 = borde fuerte; niebla = texto tenue, secundario y principal.
+   lima-300/200/100 = acento, hover y foco; musgo-950 = texto sobre acento.
+   oro-300/200 = tema de formación; coral-400/200 = peligro y texto de error.
+*/
 :root {
   --nexo-tinta-950: #091416;
   --nexo-tinta-900: #0c181a;
