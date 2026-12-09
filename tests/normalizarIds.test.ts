@@ -12,7 +12,9 @@ describe("normalizarIds", () => {
   });
 
   it("descarta NaN e infinitos", () => {
-    expect(normalizarIds([Number.NaN, Number.POSITIVE_INFINITY, 4])).toEqual([4]);
+    expect(normalizarIds([Number.NaN, Number.POSITIVE_INFINITY, 4])).toEqual([
+      4,
+    ]);
   });
 
   it("no modifica la entrada", () => {

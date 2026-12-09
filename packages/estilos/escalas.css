@@ -1,0 +1,34 @@
+/* Escalas de NEXO. Convierte px a rem dividiendo entre 16. */
+:root {
+  --texto-xs: 0.6875rem;
+  --texto-sm: 0.8125rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.5rem;
+  --texto-titulo: clamp(1.875rem, 3vw, 2.625rem);
+  --texto-display: clamp(3.25rem, 6vw, 5.25rem);
+  --altura-linea: 1.6;
+  --altura-linea-titulo: 1.1;
+  --interletra-titulo: -0.04em;
+  --interletra-etiqueta: 0.2em;
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-8: 4rem;
+  --espacio-9: 5rem;
+  --radio-sm: 6px;
+  --radio-md: 8px;
+  --radio-lg: 14px;
+  --radio-pildora: 999px;
+  --sombra-elevada: 0 12px 28px #0004;
+  --sombra-dialogo: 0 30px 100px #0008;
+  --ancho-maximo: 1440px;
+  --margen-pagina: 5%;
+  --duracion-rapida: 180ms;
+  --duracion-media: 250ms;
+  --duracion-lenta: 450ms;
+  --curva-nexo: cubic-bezier(0.22, 1, 0.36, 1);
+}

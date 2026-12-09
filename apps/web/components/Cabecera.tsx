@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { cerrarSesion } from "../lib/autenticacion";
 import { useSesion } from "../context/sesion";
+import { useEquipo } from "../context/equipo";
+import styles from "./Cabecera.module.css";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -16,7 +18,8 @@ const enlaces = [
 export function Cabecera() {
   const ruta = usePathname();
   const router = useRouter();
-  const { sesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
+  const { sesion, cargandoSesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
+  const { ids } = useEquipo();
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalida, setErrorSalida] = useState("");
   const actual = (href: string) => (ruta === href ? "page" : undefined);
@@ -36,7 +39,11 @@ export function Cabecera() {
         setErrorSalida("La sesión ya no es válida. Se cerró el acceso.");
       } else {
         // Conserva la sesión para que se pueda reintentar si falla la conexión.
-        setErrorSalida(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo cerrar sesión.");
+        setErrorSalida(
+          errorRecibido instanceof Error
+            ? errorRecibido.message
+            : "No se pudo cerrar sesión.",
+        );
       }
     } finally {
       setSaliendo(false);
@@ -44,31 +51,92 @@ export function Cabecera() {
   }
 
   return (
-    <header className="cabecera-app">
-      <Link href="/" className="marca">NEXO</Link>
-      <nav aria-label="Principal">
-        {enlaces.map((enlace) => (
-          <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
-            {enlace.texto}
+    <header className={styles.cabecera}>
+      <div className={styles.interior}>
+        <Link
+          href="/"
+          className={styles.marca}
+          aria-label="NEXO Operations Network"
+        >
+          <span className={styles.nombreMarca}>NEXO</span>
+          <span className={styles.submarca}>OPERATIONS NETWORK</span>
+        </Link>
+
+        <nav aria-label="Principal" className={styles.navegacion}>
+          {enlaces.map((enlace) => (
+            <Link
+              key={enlace.href}
+              href={enlace.href}
+              className={styles.enlace}
+              aria-current={actual(enlace.href)}
+            >
+              {enlace.texto}
+              {enlace.href === "/equipos" && (
+                <span
+                  className={styles.contador}
+                  aria-label={`${ids.length} héroes`}
+                >
+                  {ids.length}
+                </span>
+              )}
+            </Link>
+          ))}
+          {sesion?.usuario.rol === "coordinador" && (
+            <Link
+              href="/coordinacion"
+              className={styles.enlace}
+              aria-current={actual("/coordinacion")}
+            >
+              Coordinación
+            </Link>
+          )}
+          <Link
+            href="https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo"
+            className={`${styles.enlace} ${styles.enlaceReto}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            El reto <span aria-hidden="true">↗</span>
           </Link>
-        ))}
-        {sesion?.usuario.rol === "coordinador" && (
-          <Link href="/coordinacion" aria-current={actual("/coordinacion")}>Coordinación</Link>
+        </nav>
+
+        {cargandoSesion ? (
+          <div className={styles.sesion} role="status" aria-live="polite">
+            Comprobando sesión…
+          </div>
+        ) : sesion ? (
+          <div className={styles.sesion}>
+            <span className={styles.usuario}>{sesion.usuario.usuario}</span>
+            <button
+              type="button"
+              className="boton-primario"
+              onClick={() => void salir()}
+              disabled={saliendo}
+            >
+              {saliendo
+                ? "Saliendo…"
+                : errorSalida
+                  ? "Reintentar salida"
+                  : "Salir"}
+            </button>
+          </div>
+        ) : (
+          <div className={styles.sesion}>
+            <Link
+              href="/ingresar"
+              className={`boton-primario ${styles.botonAcceso}`}
+            >
+              Ingresar
+            </Link>
+          </div>
         )}
-      </nav>
+      </div>
 
-      {sesion ? (
-        <div className="sesion-app">
-          <span>{sesion.usuario.usuario}</span>
-          <button type="button" className="boton-primario" onClick={() => void salir()} disabled={saliendo}>
-            {saliendo ? "Saliendo…" : errorSalida ? "Reintentar salida" : "Salir"}
-          </button>
-        </div>
-      ) : (
-        <Link href="/ingresar" className="boton-primario">Ingresar</Link>
+      {errorSalida && (
+        <p className={styles.error} role="alert">
+          {errorSalida}
+        </p>
       )}
-
-      {errorSalida && <p role="alert">{errorSalida}</p>}
     </header>
   );
 }

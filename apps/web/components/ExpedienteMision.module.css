@@ -1,0 +1,53 @@
+.dialogo {
+  width: min(72rem, calc(100vw - var(--espacio-5)));
+  max-width: none;
+  height: min(52rem, calc(100dvh - var(--espacio-5)));
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.dialogo::backdrop { background: color-mix(in srgb, var(--color-fondo-profundo) 86%, transparent); backdrop-filter: blur(var(--espacio-1)); }
+.contenedor { display: flex; height: 100%; flex-direction: column; }
+.desplazable { min-height: 0; flex: 1; overflow-y: auto; }
+.portada { position: relative; isolation: isolate; display: flex; min-height: clamp(16rem, 38vh, 24rem); align-items: end; padding: var(--espacio-6); }
+.portada::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--color-fondo-profundo) 96%, transparent), color-mix(in srgb, var(--color-fondo-profundo) 15%, transparent) 90%); content: ""; }
+.portada :global(img) { z-index: -2; object-fit: cover; object-position: center 55%; }
+.portada > div { max-width: 48rem; }
+.portada p { color: var(--color-acento); font-size: var(--texto-xs); letter-spacing: var(--interletra-etiqueta); text-transform: uppercase; }
+.portada h2 { margin: 0; font-size: clamp(var(--texto-titulo), 5vw, var(--texto-display)); }
+.portada span { display: block; margin-block-start: var(--espacio-2); color: var(--color-texto-suave); }
+.cerrar { position: absolute; inset-block-start: var(--espacio-4); inset-inline-end: var(--espacio-4); min-height: 2.75rem; padding-inline: var(--espacio-4); border: 1px solid var(--color-borde-fuerte); border-radius: var(--radio-pildora); background: color-mix(in srgb, var(--color-fondo-profundo) 80%, transparent); color: var(--color-texto); cursor: pointer; }
+.detalle { display: grid; gap: var(--espacio-6); padding: var(--espacio-6); }
+.objetivo { display: grid; grid-template-columns: minmax(8rem, .3fr) 1fr; gap: var(--espacio-5); }
+.objetivo > p { margin: 0; color: var(--color-acento); }
+.objetivo h3 { margin: 0 0 var(--espacio-3); font-size: clamp(var(--texto-lg), 2.5vw, var(--texto-titulo)); }
+.objetivo span { color: var(--color-texto-suave); }
+.detalle section > h3 { margin: 0 0 var(--espacio-4); font-size: var(--texto-lg); }
+.metricas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espacio-5); margin: 0; }
+.metricas dt { color: var(--color-texto-suave); font-size: var(--texto-sm); }
+.metricas dd { margin: var(--espacio-2) 0 0; color: var(--color-texto-suave); }
+.metricas dd strong { color: var(--color-acento); font-family: var(--fuente-titulo); font-size: var(--texto-titulo); }
+.metricas small { display: block; margin-block-start: var(--espacio-2); color: var(--color-texto-tenue); }
+.roles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); margin-block-start: var(--espacio-4); padding: var(--espacio-4); border-radius: var(--radio-md); background: var(--color-superficie-activa); }
+.roles div { display: grid; flex: 1; gap: var(--espacio-2); color: var(--color-texto); }
+.roles div span { color: var(--color-texto-suave); font-size: var(--texto-sm); }
+.roles > span { padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-sm); background: var(--color-acento); color: var(--color-sobre-acento); font-size: var(--texto-sm); font-weight: 600; }
+.pie { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-4); padding: var(--espacio-4) var(--espacio-6); border-top: 1px solid var(--color-borde); background: var(--color-superficie); }
+.pie p { margin: 0; color: var(--color-texto-suave); font-size: var(--texto-sm); }
+.pie button { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--espacio-4); }
+
+@media (max-width: 42rem) {
+  .portada, .detalle { padding: var(--espacio-4); }
+  .objetivo { grid-template-columns: 1fr; gap: var(--espacio-2); }
+  .metricas { grid-template-columns: 1fr; gap: var(--espacio-3); }
+  .metricas > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--espacio-2); }
+  .metricas dd { text-align: end; }
+  .metricas small { display: none; }
+  .pie { align-items: stretch; flex-direction: column; padding: var(--espacio-3); }
+  .pie button { justify-content: center; }
+}

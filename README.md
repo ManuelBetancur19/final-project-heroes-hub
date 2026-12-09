@@ -2,16 +2,65 @@
 
 Base ejecutable del laboratorio Vite. Durante el taller construyes el frontend Next.js y consumes la API docente. La docente proporciona el backend, la autenticación del servidor y la base de datos; no debes implementarlos. Consulta /guias/nexo-api-estudiante.md para usar la API v2.
 
-## Inicio
+## Preparar una copia nueva
 
-Usa Node 22.12 o superior. Abre esta carpeta en VS Code y ejecuta en su terminal:
+Usa Node 22.12 o superior. Desde la raíz del repositorio, instala las dependencias y valida el laboratorio Vite:
 
 ```sh
-npm install
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run format:check
 npm run dev
 ```
 
-Abre la URL que indica Vite. Debes ver 18 héroes o un error con reintento. Guarda package-lock.json y usa npm ci en las siguientes instalaciones.
+Abre la URL que indica Vite. Debes ver 18 héroes o un error con reintento. `npm ci` instala las versiones fijadas en `package-lock.json` y permite repetir la instalación en CI.
+`npm run format:check` también valida el estilo y pasa en el estado actual del repositorio.
+
+### App Next.js
+
+En otra terminal, prepara la variable de API a partir del ejemplo y arranca la aplicación:
+
+```sh
+cd apps/web
+npm ci
+```
+
+En PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+En macOS, Linux o Git Bash:
+
+```sh
+cp .env.example .env.local
+```
+
+Después ejecuta:
+
+```sh
+npm run lint
+npm run build
+npm run dev
+```
+
+La app queda disponible en la URL local que indique Next.js. `.env.example` apunta a la API docente v2 y no contiene credenciales.
+
+### Laboratorio Signals
+
+Desde otra terminal, instala y arranca el laboratorio:
+
+```sh
+cd labs/signals
+npm ci
+npm run typecheck
+npm run build
+npm run dev
+```
 
 ## Cada paso
 
@@ -30,15 +79,15 @@ nexo-taller/
   labs/vite/          Laboratorio inicial, ya ejecutable
   packages/dominio/  Tipos y funciones compartidas
   plantillas/web/    Esqueleto de apps/web: se copia en el paso 15
-  apps/web/          Crear con Next.js en el paso 15
-  labs/signals/      Crear en el paso 23
+  apps/web/          Aplicación Next.js
+  labs/signals/      Laboratorio aislado de Signals
   wasm/              Crear en el paso 24
   packages/estilos/  Sistema de tokens, pasos 30 a 36
   tests/             Añadir durante el taller
   docs/              Evidencias y decisiones
 ```
 
-No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
+En este repositorio, `apps/web` y `labs/signals` ya están creados y tienen su propio `package-lock.json`; al clonar, instala cada subproyecto con `npm ci` en su carpeta. La plantilla de `plantillas/web/` se conserva como material de referencia del paso 15. Los ZIP de avance no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
 
 ## API v1 y v2
 

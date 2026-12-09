@@ -8,6 +8,14 @@ export type PaginaHeroes = {
   results: Heroe[];
 };
 
+export type LugarAPI = { id: number; nombre: string };
+export type PaginaLugares = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: LugarAPI[];
+};
+
 const API_BASE = API_NEXO.replace(/\/+$/, "");
 
 type ErrorAPI = Error & { status: number; mensaje: string };
@@ -32,7 +40,10 @@ async function leerError(respuesta: Response): Promise<ErrorAPI> {
   if (esObjeto(cuerpo)) {
     if (typeof cuerpo.mensaje === "string") {
       mensaje = cuerpo.mensaje;
-    } else if (esObjeto(cuerpo.error) && typeof cuerpo.error.mensaje === "string") {
+    } else if (
+      esObjeto(cuerpo.error) &&
+      typeof cuerpo.error.mensaje === "string"
+    ) {
       mensaje = cuerpo.error.mensaje;
     }
   }
@@ -44,7 +55,10 @@ async function leerError(respuesta: Response): Promise<ErrorAPI> {
 }
 
 // Envía una petición y deja que los errores de red se propaguen sin ocultarlos.
-async function solicitarJSON<T>(url: string, opciones?: RequestInit): Promise<T> {
+async function solicitarJSON<T>(
+  url: string,
+  opciones?: RequestInit,
+): Promise<T> {
   const respuesta = await fetch(url, { cache: "no-store", ...opciones });
 
   if (!respuesta.ok) {
@@ -61,7 +75,32 @@ export function obtenerHeroes(pagina: number): Promise<PaginaHeroes> {
   }
 
   const consulta = new URLSearchParams({ pagina: String(pagina) });
-  return solicitarJSON<PaginaHeroes>(`${API_BASE}/heroes?${consulta.toString()}`);
+  return solicitarJSON<PaginaHeroes>(
+    `${API_BASE}/heroes?${consulta.toString()}`,
+  );
+}
+
+// Sigue los enlaces next de la API para formar con el catálogo completo sin asumir su tamaño.
+export async function obtenerTodosHeroes(): Promise<Heroe[]> {
+  const heroes: Heroe[] = [];
+  const paginasVisitadas = new Set<number>();
+  let pagina = 1;
+
+  while (!paginasVisitadas.has(pagina)) {
+    paginasVisitadas.add(pagina);
+    const resultado = await obtenerHeroes(pagina);
+    heroes.push(...resultado.results);
+    if (!resultado.next) return heroes;
+
+    const siguiente = new URL(resultado.next, `${API_BASE}/heroes`);
+    const numeroSiguiente = Number(siguiente.searchParams.get("pagina"));
+    if (!Number.isInteger(numeroSiguiente) || numeroSiguiente < 1) {
+      throw new Error("La API devolvió un enlace de página inválido.");
+    }
+    pagina = numeroSiguiente;
+  }
+
+  throw new Error("La API devolvió un ciclo de páginas de héroes.");
 }
 
 // Obtiene los datos de un héroe para la ruta de detalle.
@@ -73,3 +112,14 @@ export function obtenerHeroe(id: number): Promise<Heroe> {
   return solicitarJSON<Heroe>(`${API_BASE}/heroes/${id}`);
 }
 
+// Consulta los lugares reales para los formularios que crean misiones.
+export function obtenerLugares(pagina = 1): Promise<PaginaLugares> {
+  if (!Number.isInteger(pagina) || pagina < 1) {
+    throw new Error("El número de página debe ser un entero positivo");
+  }
+
+  const consulta = new URLSearchParams({ pagina: String(pagina) });
+  return solicitarJSON<PaginaLugares>(
+    `${API_BASE}/lugares?${consulta.toString()}`,
+  );
+}

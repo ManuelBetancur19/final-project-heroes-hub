@@ -3,6 +3,22 @@ import { API_NEXO } from "./config";
 type ErrorAPI = Error & { status: number; mensaje: string };
 type Objeto = Record<string, unknown>;
 
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+};
+
+export type MisionAPI = EntradaMision & { id: number };
+export type PaginaMisiones = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: MisionAPI[];
+};
+
 const API_BASE = API_NEXO.replace(/\/+$/, "");
 
 function esObjeto(valor: unknown): valor is Objeto {
@@ -24,7 +40,10 @@ async function crearErrorAPI(respuesta: Response): Promise<ErrorAPI> {
   if (esObjeto(cuerpo)) {
     if (typeof cuerpo.mensaje === "string") {
       mensaje = cuerpo.mensaje;
-    } else if (esObjeto(cuerpo.error) && typeof cuerpo.error.mensaje === "string") {
+    } else if (
+      esObjeto(cuerpo.error) &&
+      typeof cuerpo.error.mensaje === "string"
+    ) {
       mensaje = cuerpo.error.mensaje;
     }
   }
@@ -63,7 +82,10 @@ async function solicitarJSON<T>(
 }
 
 // Envía DELETE y devuelve undefined sin intentar leer un cuerpo.
-async function eliminarRecurso(ruta: string, token: string): Promise<undefined> {
+async function eliminarRecurso(
+  ruta: string,
+  token: string,
+): Promise<undefined> {
   const respuesta = await fetch(`${API_BASE}${ruta}`, {
     method: "DELETE",
     cache: "no-store",
@@ -179,6 +201,60 @@ export function actualizarAsignacion(
 }
 
 // Elimina una asignación sin leer la respuesta.
-export function eliminarAsignacion(token: string, id: number): Promise<undefined> {
+export function eliminarAsignacion(
+  token: string,
+  id: number,
+): Promise<undefined> {
   return eliminarRecurso(`/asignaciones/${id}`, token);
+}
+
+// Lista misiones comunes y las publicadas por la cuenta coordinadora autenticada.
+export function listarMisiones(
+  token: string,
+  pagina = 1,
+): Promise<PaginaMisiones> {
+  if (!Number.isInteger(pagina) || pagina < 1) {
+    throw new Error("El número de página debe ser un entero positivo");
+  }
+  const consulta = new URLSearchParams({ pagina: String(pagina) });
+  return solicitarJSON<PaginaMisiones>(
+    `/misiones?${consulta.toString()}`,
+    token,
+  );
+}
+
+// Recorre todas las páginas; la API puede mezclar misiones comunes y propias.
+export async function listarTodasMisiones(token: string): Promise<MisionAPI[]> {
+  const misiones: MisionAPI[] = [];
+  const visitadas = new Set<number>();
+  let pagina = 1;
+
+  while (!visitadas.has(pagina)) {
+    visitadas.add(pagina);
+    const respuesta = await listarMisiones(token, pagina);
+    misiones.push(...respuesta.results);
+
+    if (!respuesta.next) return misiones;
+
+    const siguiente = new URL(respuesta.next, `${API_BASE}/misiones`);
+    const numero = Number(siguiente.searchParams.get("pagina"));
+    if (!Number.isInteger(numero) || numero < 1) {
+      throw new Error("La API devolvió una página de misiones inválida.");
+    }
+    pagina = numero;
+  }
+
+  throw new Error("La API devolvió un ciclo de páginas de misiones.");
+}
+
+// La API confirma el rol de coordinador y valida la sesión en cada publicación.
+export function crearMision(
+  token: string,
+  datos: EntradaMision,
+): Promise<unknown> {
+  return solicitarJSON<unknown>("/misiones", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
 }

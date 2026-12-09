@@ -22,7 +22,11 @@ export function Cabecera() {
       </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (
-          <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
+          <Link
+            key={enlace.href}
+            href={enlace.href}
+            aria-current={actual(enlace.href)}
+          >
             {enlace.texto}
           </Link>
         ))}

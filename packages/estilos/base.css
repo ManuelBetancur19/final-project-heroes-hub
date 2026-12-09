@@ -1,0 +1,176 @@
+/* Estilos globales de NEXO. Los colores y las medidas salen de tokens. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  line-height: var(--altura-linea);
+}
+
+a:not([class]) {
+  color: var(--color-acento);
+  text-underline-offset: var(--espacio-1);
+}
+
+a:not([class]):hover {
+  color: var(--color-acento-hover);
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--color-acento);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+}
+
+h1 {
+  font-size: var(--texto-display);
+}
+
+h2 {
+  font-size: var(--texto-titulo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: var(--espacio-1);
+}
+
+.kicker {
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.boton-primario {
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 0;
+  border-radius: var(--radio-md);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.boton-primario:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.boton-primario:hover {
+  background: var(--color-acento-hover);
+}
+
+.superficie {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+
+main {
+  width: min(calc(100% - var(--espacio-6)), var(--ancho-maximo));
+  margin-inline: auto;
+  padding-block: var(--espacio-6);
+}
+
+header {
+  padding-block: var(--espacio-6);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--espacio-5);
+}
+
+.estado-wasm {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-block: var(--espacio-4);
+  padding: var(--espacio-4);
+}
+
+.estado-wasm h3,
+.estado-wasm p {
+  margin: 0;
+}
+
+article {
+  overflow: hidden;
+  transition: transform var(--duracion-rapida) var(--curva-nexo);
+}
+
+article:hover {
+  transform: translateY(calc(-1 * var(--espacio-1)));
+}
+
+.retrato {
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+}
+
+.ficha {
+  padding: var(--espacio-5);
+}
+
+small {
+  color: var(--color-acento);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

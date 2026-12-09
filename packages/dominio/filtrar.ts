@@ -6,7 +6,7 @@ export const filtrarHeroes = (heroes: Heroe[], texto: string): Heroe[] => {
 
   // Conserva los héroes cuyo nombre contiene el texto buscado.
   // Si el texto está vacío, conserva todos.
-  return heroes.filter(heroe =>
-    heroe.nombre.trim().toLocaleLowerCase().includes(textoNormalizado)
+  return heroes.filter((heroe) =>
+    heroe.nombre.trim().toLocaleLowerCase().includes(textoNormalizado),
   );
 };

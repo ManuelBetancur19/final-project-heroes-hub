@@ -45,7 +45,9 @@ export function useCatalogo(url: string) {
         }
 
         const mensaje =
-          error instanceof Error ? error.message : "Error al cargar el catálogo";
+          error instanceof Error
+            ? error.message
+            : "Error al cargar el catálogo";
 
         setError(mensaje);
       })

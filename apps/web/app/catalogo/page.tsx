@@ -15,14 +15,20 @@ export default async function Catalogo({ searchParams }: Props) {
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
-      <p>{datos.count} héroes en el catálogo · Página {pagina}</p>
+      <p>
+        {datos.count} héroes en el catálogo · Página {pagina}
+      </p>
       <ActualizarCatalogo pagina={pagina} />
       <FiltrosCatalogo heroes={datos.results} />
       <nav aria-label="Páginas del catálogo" className="paginacion">
         {datos.previous && (
           <Link href={`/catalogo?pagina=${pagina - 1}`}>← Página anterior</Link>
         )}
-        {datos.next && <Link href={`/catalogo?pagina=${pagina + 1}`}>Página siguiente →</Link>}
+        {datos.next && (
+          <Link href={`/catalogo?pagina=${pagina + 1}`}>
+            Página siguiente →
+          </Link>
+        )}
       </nav>
     </main>
   );

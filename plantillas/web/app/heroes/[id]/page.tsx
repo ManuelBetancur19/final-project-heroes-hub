@@ -13,9 +13,10 @@ export default async function ExpedienteHeroe({ params }: Props) {
       <Link href="/catalogo">← Volver al catálogo</Link>
       <h1>Expediente {id}</h1>
       <Pendiente pasos={[15, 17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17). Si el id no es válido o la API responde 404,
-        llama a notFound() de next/navigation y crea app/heroes/[id]/not-found.tsx. Muestra
-        retrato, rol, coste y las estadísticas recorriendo el objeto (paso 5).
+        Consulta obtenerHeroe(Number(id)) (paso 17). Si el id no es válido o la
+        API responde 404, llama a notFound() de next/navigation y crea
+        app/heroes/[id]/not-found.tsx. Muestra retrato, rol, coste y las
+        estadísticas recorriendo el objeto (paso 5).
       </Pendiente>
     </main>
   );

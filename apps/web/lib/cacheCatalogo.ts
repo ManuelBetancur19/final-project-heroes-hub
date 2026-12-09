@@ -1,7 +1,8 @@
 // Crea una caché en memoria para compartir cargas del catálogo público.
-export function crearCacheCatalogo<T>(
-  cargar: () => Promise<T>,
-): { obtener: () => Promise<T>; invalidar: () => void } {
+export function crearCacheCatalogo<T>(cargar: () => Promise<T>): {
+  obtener: () => Promise<T>;
+  invalidar: () => void;
+} {
   // Guarda el resultado exitoso y distingue un resultado undefined de una caché vacía.
   let valorCacheado: T | undefined;
   let tieneValorCacheado = false;

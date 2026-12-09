@@ -17,7 +17,9 @@ function cacheDePagina(pagina: number): CachePagina {
   const cache = crearCacheCatalogo(async () => {
     const solicitud = ++numeroSolicitud;
     const inicio = performance.now();
-    console.info(`[catálogo] solicitud ${solicitud}, página ${pagina}: iniciada`);
+    console.info(
+      `[catálogo] solicitud ${solicitud}, página ${pagina}: iniciada`,
+    );
 
     try {
       const datos = await obtenerHeroes(pagina);

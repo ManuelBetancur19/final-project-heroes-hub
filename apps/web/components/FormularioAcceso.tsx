@@ -10,11 +10,17 @@ import {
   type Credenciales,
 } from "../lib/autenticacion";
 import { useSesion } from "../context/sesion";
+import styles from "./FormularioAcceso.module.css";
 
 // Permite crear una cuenta operadora o iniciar sesión con una cuenta existente.
-export function FormularioAcceso() {
+export function FormularioAcceso({
+  returnTo = "/equipos",
+}: {
+  returnTo?: string;
+}) {
   const router = useRouter();
-  const { sesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } = useSesion();
+  const { sesion, cargandoSesion, guardarSesion, limpiarSesion, limpiarSiNoAutorizado } =
+    useSesion();
   const [modo, setModo] = useState<"ingresar" | "registrar">("ingresar");
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
@@ -30,45 +36,60 @@ export function FormularioAcceso() {
 
     try {
       // El servidor crea una sesión tanto al registrar como al ingresar.
-      const sesionRecibida = modo === "registrar"
-        ? await registrarUsuario(credenciales)
-        : await iniciarSesion(credenciales);
+      const sesionRecibida =
+        modo === "registrar"
+          ? await registrarUsuario(credenciales)
+          : await iniciarSesion(credenciales);
 
       // Confirma el token consultando el usuario actual antes de guardarlo.
       const usuarioActual = await obtenerUsuarioActual(sesionRecibida.token);
       guardarSesion({ ...sesionRecibida, usuario: usuarioActual });
-      router.push("/equipos");
+      router.push(returnTo);
       router.refresh();
     } catch (errorRecibido) {
       // Si el servidor rechazó un token, se elimina la sesión del Context.
       if (limpiarSiNoAutorizado(errorRecibido)) limpiarSesion();
-      setError(errorRecibido instanceof Error ? errorRecibido.message : "No se pudo completar el acceso.");
+      setError(
+        errorRecibido instanceof Error
+          ? errorRecibido.message
+          : "No se pudo completar el acceso.",
+      );
     } finally {
       setCargando(false);
     }
   }
 
+  if (cargandoSesion) {
+    return <p role="status" aria-live="polite">Restaurando tu sesión…</p>;
+  }
+
   if (sesion) {
     return (
-      <section>
-        <p role="status">Sesión iniciada como {sesion.usuario.usuario}.</p>
-        <Link href="/equipos">Ir a Mis equipos</Link>
+      <section className={styles.contenedor}>
+        <p className={styles.estado} role="status">
+          Sesión iniciada como {sesion.usuario.usuario}.
+        </p>
+        <Link className={`boton-primario ${styles.continuar}`} href={returnTo}>
+          Continuar
+        </Link>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="titulo-acceso">
-      <h1 id="titulo-acceso">{modo === "registrar" ? "Crear cuenta" : "Ingresar"}</h1>
-      <p>
+    <section className={styles.contenedor} aria-labelledby="titulo-acceso">
+      <h1 id="titulo-acceso">
+        {modo === "registrar" ? "Crear cuenta" : "Ingresar"}
+      </h1>
+      <p className={styles.descripcion}>
         {modo === "registrar"
           ? "El registro crea una cuenta de operador."
           : "Ingresa con tu cuenta de NEXO."}
       </p>
 
-      <form onSubmit={enviar}>
-        <div>
-          <label htmlFor="usuario">Usuario</label>
+      <form className={`${styles.formulario} superficie`} onSubmit={enviar}>
+        <div className={styles.campo}>
+          <label htmlFor="usuario">Alias</label>
           <input
             id="usuario"
             name="usuario"
@@ -78,31 +99,46 @@ export function FormularioAcceso() {
             required
           />
         </div>
-        <div>
+        <div className={styles.campo}>
           <label htmlFor="clave">Clave</label>
           <input
             id="clave"
             name="clave"
             type="password"
-            autoComplete={modo === "registrar" ? "new-password" : "current-password"}
+            autoComplete={
+              modo === "registrar" ? "new-password" : "current-password"
+            }
             value={clave}
             onChange={(evento) => setClave(evento.target.value)}
             required
           />
         </div>
 
-        {error && <p role="alert">{error}</p>}
-        {cargando && <p role="status">{modo === "registrar" ? "Creando cuenta…" : "Ingresando…"}</p>}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+        {cargando && (
+          <p className={styles.estado} role="status">
+            {modo === "registrar" ? "Creando cuenta…" : "Ingresando…"}
+          </p>
+        )}
 
-        <button type="submit" disabled={cargando}>
-          {cargando ? "Espera…" : modo === "registrar" ? "Crear cuenta" : "Ingresar"}
+        <button className="boton-primario" type="submit" disabled={cargando}>
+          {cargando
+            ? "Espera…"
+            : modo === "registrar"
+              ? "Crear cuenta"
+              : "Ingresar"}
         </button>
       </form>
 
-      <p>
+      <p className={styles.estado}>
         {modo === "registrar" ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"}{" "}
         <button
           type="button"
+          className={styles.alternar}
           onClick={() => {
             setModo(modo === "registrar" ? "ingresar" : "registrar");
             setError("");

@@ -9,7 +9,7 @@ export function TarjetaHeroe({
   onReclutar: (heroe: Heroe) => void;
 }) {
   return (
-    <article>
+    <article className="superficie">
       {/* Muestra el retrato solo si el héroe tiene datos de arte. */}
       {heroe.arte && (
         <div
@@ -22,8 +22,9 @@ export function TarjetaHeroe({
             backgroundSize: `${heroe.arte.columnas * 100}% ${heroe.arte.filas * 100}%`,
 
             // Selecciona la posición del retrato dentro de esa hoja.
-            backgroundPosition: `${(heroe.arte.columna / (heroe.arte.columnas - 1)) * 100
-              }% ${(heroe.arte.fila / (heroe.arte.filas - 1)) * 100}%`,
+            backgroundPosition: `${
+              (heroe.arte.columna / (heroe.arte.columnas - 1)) * 100
+            }% ${(heroe.arte.fila / (heroe.arte.filas - 1)) * 100}%`,
           }}
         />
       )}
@@ -35,7 +36,9 @@ export function TarjetaHeroe({
         <p>{heroe.coste} créditos</p>
 
         {/* Al hacer clic, avisa qué héroe se quiere reclutar. */}
-        <button onClick={() => onReclutar(heroe)}>Reclutar</button>
+        <button className="boton-primario" onClick={() => onReclutar(heroe)}>
+          Reclutar
+        </button>
       </div>
     </article>
   );

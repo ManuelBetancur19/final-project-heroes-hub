@@ -6,8 +6,6 @@ export type EstadoCarga<T> =
   | { estado: "listo"; datos: T };
 
 // Comprueba si un valor es un objeto y se lo indica a TypeScript.
-export function esObjeto(
-  valor: unknown
-): valor is Record<string, unknown> {
+export function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null;
 }

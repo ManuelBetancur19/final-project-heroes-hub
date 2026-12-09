@@ -2,6 +2,9 @@ import { API_NEXO } from "./config";
 
 export type MisionGraphQL = {
   nombre: string;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
   lugar: { nombre: string };
   heroes: { id: number; nombre: string; rol: string }[];
 };
@@ -32,6 +35,16 @@ function mensajesGraphQL(valor: unknown): string[] {
     .filter((mensaje): mensaje is string => typeof mensaje === "string");
 }
 
+function statusGraphQL(valor: unknown): number | null {
+  if (!esObjeto(valor) || !Array.isArray(valor.errors)) return null;
+  for (const error of valor.errors) {
+    if (!esObjeto(error) || !esObjeto(error.extensions)) continue;
+    const status = error.extensions.status;
+    if (typeof status === "number" && Number.isInteger(status)) return status;
+  }
+  return null;
+}
+
 function crearErrorGraphQL(mensaje: string): ErrorGraphQL {
   return Object.assign(new Error(mensaje), { tipo: "graphql" as const });
 }
@@ -60,7 +73,8 @@ async function enviarGraphQL(
   }
 
   if (!respuesta.ok) {
-    const mensaje = mensajesGraphQL(cuerpo)[0] ??
+    const mensaje =
+      mensajesGraphQL(cuerpo)[0] ??
       (esObjeto(cuerpo) && typeof cuerpo.mensaje === "string"
         ? cuerpo.mensaje
         : `Error HTTP ${respuesta.status}`);
@@ -72,6 +86,15 @@ async function enviarGraphQL(
   }
 
   const errores = mensajesGraphQL(cuerpo);
+  if (errores.length > 0 && statusGraphQL(cuerpo) !== null) {
+    const status = statusGraphQL(cuerpo)!;
+    const mensaje = errores.join("; ");
+    const error: ErrorHTTP = Object.assign(new Error(mensaje), {
+      status,
+      mensaje,
+    });
+    throw error;
+  }
   if (errores.length > 0) {
     throw crearErrorGraphQL(errores.join("; "));
   }
@@ -84,12 +107,22 @@ async function enviarGraphQL(
 }
 
 function esMision(valor: unknown): valor is MisionGraphQL {
-  if (!esObjeto(valor) || !esObjeto(valor.lugar) || !Array.isArray(valor.heroes)) {
+  if (
+    !esObjeto(valor) ||
+    !esObjeto(valor.lugar) ||
+    !Array.isArray(valor.heroes)
+  ) {
     return false;
   }
 
   return (
     typeof valor.nombre === "string" &&
+    typeof valor.presupuesto === "number" &&
+    Number.isFinite(valor.presupuesto) &&
+    typeof valor.objetivo === "number" &&
+    Number.isFinite(valor.objetivo) &&
+    Array.isArray(valor.rolesRequeridos) &&
+    valor.rolesRequeridos.every((rol) => typeof rol === "string") &&
     typeof valor.lugar.nombre === "string" &&
     valor.heroes.every(
       (heroe) =>
@@ -103,11 +136,16 @@ function esMision(valor: unknown): valor is MisionGraphQL {
 }
 
 // Consulta el nombre, el lugar y los héroes de una misión.
-export async function consultarMision(id: number): Promise<MisionGraphQL | null> {
+export async function consultarMision(
+  id: number,
+): Promise<MisionGraphQL | null> {
   const query = `
     query ConsultarMision($id: Int!) {
       mision(id: $id) {
         nombre
+        presupuesto
+        objetivo
+        rolesRequeridos
         lugar { nombre }
         heroes { id nombre rol }
       }

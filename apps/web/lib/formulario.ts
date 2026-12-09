@@ -18,9 +18,9 @@ export function leerFormulario(form: FormData) {
 
   const datos = {
     nombre: typeof nombre === "string" ? nombre : "",
-    integrantes: form.getAll("integrantes").map((valor) =>
-      typeof valor === "string" ? Number(valor) : Number.NaN,
-    ),
+    integrantes: form
+      .getAll("integrantes")
+      .map((valor) => (typeof valor === "string" ? Number(valor) : Number.NaN)),
   };
 
   return equipoSchema.safeParse(datos);
