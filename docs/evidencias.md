@@ -146,9 +146,15 @@ Comprobación visual: abrí `http://localhost:5173` en Chrome. Con el tamaño de
 
 Contraste comprobable de la paleta: `packages/estilos/contraste.ts` exporta `luminancia`, `contraste` y `cumpleAA`, y `tests/contraste.test.ts` protege los pares de texto, superficie, acento lima y tema oro con los umbrales AA de WCAG. `npx vitest run tests/contraste.test.ts` pasó seis pruebas; `npm test` pasó 19 pruebas, `npm run typecheck` y `npm run lint` terminaron correctamente, y Prettier validó los archivos modificados. El borde normal `#304243` sobre el fondo `#0c181a` tiene una razón de solo 1.71:1; por eso los campos que necesitan un límite claramente visible deben usar `--color-borde-fuerte` (`#6d897a`) en vez de `--color-borde`.
 
-Integración de tokens en Next.js: `apps/web/app/globals.css` importa primitivos, escalas, semánticos y base en ese orden; `apps/web/app/layout.tsx` conecta DM Sans y Space Grotesk con `next/font` y sus variables CSS. El comprobador del paso 35 pasó y `cd apps/web && npm run build` terminó correctamente. Intenté abrir la app en Chrome, pero `localhost:3002` respondió con `ERR_CONNECTION_TIMED_OUT`; además la portada actual conserva un marcador de contenido y todavía no renderiza un botón primario para comparar visualmente.
+Integración de tokens en Next.js: `apps/web/app/globals.css` importa primitivos, escalas, semánticos y base en ese orden; `apps/web/app/layout.tsx` conecta DM Sans y Space Grotesk con `next/font` y sus variables CSS. El comprobador del paso 35 y `cd apps/web && npm run build` pasaron. En Chrome comprobé el fondo, la tipografía y el botón dorado en `/formacion/1`; la captura se conserva junto a la referencia en `docs/capturas/`.
 
-Pendiente: comprobar en Chrome el fondo y la tipografía de la app Next.js cuando el servidor local sea accesible, y comparar el botón primario después de que la portada lo renderice.
+Componentes que usan solo tokens: `apps/web/components/TarjetaHeroe.module.css` define superficie, borde, radio, sombra, selección, movimiento reducido, tipografía y espaciado mediante tokens. `TarjetaHeroe.tsx` aplica las clases del módulo según la selección y reutiliza `boton-primario`. El comprobador del paso 36 pasó sus tres grupos; en Chrome local recluté a Voltaria y verifiqué que la tarjeta y el botón cambian al estado seleccionado. `npm run build` pasó y la búsqueda de colores escritos a mano no encontró coincidencias en los CSS Modules de `apps/web/components`. Las capturas de la app y de la referencia están en `docs/capturas/tarjeta-heroe-next.jpg` y `docs/capturas/tarjeta-heroe-referencia.jpg`.
+
+![TarjetaHeroe seleccionada en la app Next.js](capturas/tarjeta-heroe-next.jpg)
+
+![Tarjetas en la referencia NEXO](capturas/tarjeta-heroe-referencia.jpg)
+
+Pendiente: ninguno para este tema.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
