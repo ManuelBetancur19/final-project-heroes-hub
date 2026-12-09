@@ -2,7 +2,10 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";
 import { CatalogoProvider } from "./contexts/CatalogoContext";
-import "./style.css";
+import "../../../packages/estilos/primitivos.css";
+import "../../../packages/estilos/escalas.css";
+import "../../../packages/estilos/semanticos.css";
+import "../../../packages/estilos/base.css";
 
 // Guarda la dirección base común de la API.
 const API_BASE_URL =

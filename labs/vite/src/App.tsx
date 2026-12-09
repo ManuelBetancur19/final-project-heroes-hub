@@ -206,7 +206,7 @@ export function App() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
 
@@ -214,12 +214,13 @@ export function App() {
         <p>Equipo: {idsEquipo.length}/4 héroes</p>
 
         {/* Muestra el nombre y el presupuesto de la misión. */}
-        <section aria-labelledby="titulo-mision">
+        <section className="superficie" aria-labelledby="titulo-mision">
           <h2 id="titulo-mision">{etiqueta.nombre}</h2>
           <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
 
           {/* Abre o cierra el detalle dentro de esta página. */}
           <button
+            className="boton-primario"
             aria-expanded={detalleAbierto}
             aria-controls="detalle-mision"
             onClick={() => setDetalleAbierto((abierto) => !abierto)}
@@ -228,7 +229,11 @@ export function App() {
           </button>
 
           {detalleAbierto && (
-            <section id="detalle-mision" aria-label="Detalle de la misión">
+            <section
+              className="superficie"
+              id="detalle-mision"
+              aria-label="Detalle de la misión"
+            >
               <h3>{etiqueta.nombre}</h3>
               <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
             </section>
@@ -237,7 +242,10 @@ export function App() {
       </header>
 
       <>
-        <section aria-labelledby="selector-catalogo-titulo">
+        <section
+          className="superficie"
+          aria-labelledby="selector-catalogo-titulo"
+        >
           <h2 id="selector-catalogo-titulo">Selector rápido de héroes</h2>
 
           {/* Muestra carga, error, lista vacía o botones para seleccionar héroes. */}
@@ -251,12 +259,15 @@ export function App() {
         </section>
 
         {/* Muestra el coste y la potencia del equipo local. */}
-        <section aria-labelledby="equipo-titulo">
+        <section className="superficie" aria-labelledby="equipo-titulo">
           <h2 id="equipo-titulo">Equipo</h2>
           <p>Coste: {resumen.coste} créditos</p>
           <p>Potencia: {potencia}</p>
           <p>Roles: {resumen.roles.join(", ") || "Ninguno"}</p>
-          <section className="estado-wasm" aria-labelledby="titulo-wasm">
+          <section
+            className="estado-wasm superficie"
+            aria-labelledby="titulo-wasm"
+          >
             <h3 id="titulo-wasm">Cálculo de potencia</h3>
             <p>
               Método activo:{" "}
@@ -287,6 +298,7 @@ export function App() {
               más rápido.
             </p>
             <button
+              className="boton-primario"
               type="button"
               onClick={medirCalculos}
               disabled={estadoWasm === "cargando"}
@@ -303,7 +315,11 @@ export function App() {
               </p>
             )}
             {errorWasm && <p role="alert">{errorWasm}</p>}
-            <button type="button" onClick={() => void probarCargaFallida()}>
+            <button
+              className="boton-primario"
+              type="button"
+              onClick={() => void probarCargaFallida()}
+            >
               Probar carga fallida y fallback
             </button>
           </section>
@@ -313,6 +329,7 @@ export function App() {
             <p key={heroe.id}>
               {heroe.nombre}
               <button
+                className="boton-primario"
                 onClick={() =>
                   dispatchEquipo({ tipo: "retirar", id: heroe.id })
                 }
@@ -324,13 +341,16 @@ export function App() {
 
           {/* Vacía el equipo si tiene integrantes. */}
           {idsEquipo.length > 0 && (
-            <button onClick={() => dispatchEquipo({ tipo: "vaciar" })}>
+            <button
+              className="boton-primario"
+              onClick={() => dispatchEquipo({ tipo: "vaciar" })}
+            >
               Vaciar equipo
             </button>
           )}
         </section>
 
-        <form className="buscador" onSubmit={aplicarFiltros}>
+        <form className="buscador superficie" onSubmit={aplicarFiltros}>
           <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
 
           {/* Guarda el texto en el formulario hasta pulsar Aplicar filtros. */}
@@ -367,7 +387,9 @@ export function App() {
             ))}
           </select>
 
-          <button type="submit">Aplicar filtros</button>
+          <button className="boton-primario" type="submit">
+            Aplicar filtros
+          </button>
 
           {errorFormulario && <p role="alert">{errorFormulario}</p>}
         </form>

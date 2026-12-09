@@ -134,15 +134,17 @@ Pendiente: ninguno.
 
 ## Módulo 4 · Componentes UI modernos
 
-Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles.
+Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles; compartir tokens y estilos base entre el laboratorio Vite y la app Next.js.
 
-Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración); packages/estilos/primitivos.css y packages/estilos/semanticos.css (tokens de color por uso y tema de formación); packages/estilos/escalas.css (tipografía fluida, espaciado, radios, sombras, ancho y movimiento); apps/web/app/globals.css (importa los tokens de estilo).
+Archivo y símbolo: `labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx` (`EstadoCatalogo`); `labs/vite/src/App.tsx` (integración); `packages/estilos/primitivos.css`, `semanticos.css`, `escalas.css` y `base.css` (tokens y estilos reutilizables); `labs/vite/src/main.tsx` (importa las cuatro hojas en orden); `apps/web/app/globals.css` (importa los tokens para Next.js).
 
-Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones. El comprobador del paso 31 mostró «Pruebas superadas» para los tokens semánticos y el tema dorado. En Next, `globals.css` importa los archivos de tokens. En el paso 32, el primer intento señaló que `--interletra-etiqueta` debía ser `0.2em`; corregí el valor en `escalas.css`. **Pendiente:** volver al comprobador para confirmar la aprobación y comprobar en el paso 33 el crecimiento de texto y espacios con el tamaño base del navegador en 20px.
+Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones. Los comprobadores de los pasos 31, 32 y 33 mostraron «Pruebas superadas». Vite usa las clases `kicker`, `boton-primario` y `superficie`; eliminé `style.css` después de reemplazar sus estilos globales repetidos por tokens. `npm run typecheck` y `npm run build` terminaron correctamente.
 
 Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks. Separar primitivos y semánticos permite cambiar la paleta en un punto y nombrar los colores según su función. El tema de formación redefine solo acento, hover y foco a dorado; los componentes reutilizan los mismos estilos sin duplicarlos.
 
-Pendiente: aprobación del comprobador del paso 32 y comprobación visual del paso 33 a 20px.
+Comprobación visual: abrí `http://localhost:5173` en Chrome. Con el tamaño de fuente del navegador en 20px verifiqué que aumentan el texto y los espacios definidos en `rem`. En DevTools emulé `prefers-reduced-motion: reduce` y confirmé que la interfaz lo recibe; el CSS de `base.css` desactiva animaciones y transiciones bajo esa preferencia. Al terminar restauré el tamaño de fuente de Chrome a 16px y dejé la emulación de movimiento en «No emulation».
+
+Pendiente: ninguno para este tema.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 

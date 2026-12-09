@@ -9,7 +9,7 @@ export function TarjetaHeroe({
   onReclutar: (heroe: Heroe) => void;
 }) {
   return (
-    <article>
+    <article className="superficie">
       {/* Muestra el retrato solo si el héroe tiene datos de arte. */}
       {heroe.arte && (
         <div
@@ -36,7 +36,9 @@ export function TarjetaHeroe({
         <p>{heroe.coste} créditos</p>
 
         {/* Al hacer clic, avisa qué héroe se quiere reclutar. */}
-        <button onClick={() => onReclutar(heroe)}>Reclutar</button>
+        <button className="boton-primario" onClick={() => onReclutar(heroe)}>
+          Reclutar
+        </button>
       </div>
     </article>
   );
