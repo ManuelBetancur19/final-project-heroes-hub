@@ -136,13 +136,13 @@ Pendiente: ninguno.
 
 Requisito: mostrar los estados de carga, error, catálogo vacío y lista de héroes con botones accesibles.
 
-Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración); packages/estilos/primitivos.css y packages/estilos/semanticos.css (tokens de color por uso y tema de formación); apps/web/app/globals.css (importa los tokens y usa fondo, texto y tipografía semánticos).
+Archivo y símbolo: labs/vite/src/components/estadoCatalogo/estadoCatalogo.tsx (EstadoCatalogo); labs/vite/src/App.tsx (integración); packages/estilos/primitivos.css y packages/estilos/semanticos.css (tokens de color por uso y tema de formación); packages/estilos/escalas.css (tipografía fluida, espaciado, radios, sombras, ancho y movimiento); apps/web/app/globals.css (importa los tokens de estilo).
 
-Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones. El comprobador del paso 31 mostró «Pruebas superadas» para los tokens semánticos y el tema dorado. En Next, `globals.css` importa primitivos y semánticos y consume los tokens de fondo, texto y tipografía.
+Prueba o captura: comprobé los estados del catálogo, el botón Reintentar y la selección de héroes con los botones. El comprobador del paso 31 mostró «Pruebas superadas» para los tokens semánticos y el tema dorado. En Next, `globals.css` importa los archivos de tokens. En el paso 32, el primer intento señaló que `--interletra-etiqueta` debía ser `0.2em`; corregí el valor en `escalas.css`. **Pendiente:** volver al comprobador para confirmar la aprobación y comprobar en el paso 33 el crecimiento de texto y espacios con el tamaño base del navegador en 20px.
 
 Qué aprendí / decisión propia: aprendí a separar los estados del catálogo en un componente reutilizable y a comunicar acciones mediante callbacks. Separar primitivos y semánticos permite cambiar la paleta en un punto y nombrar los colores según su función. El tema de formación redefine solo acento, hover y foco a dorado; los componentes reutilizan los mismos estilos sin duplicarlos.
 
-Pendiente: ninguno.
+Pendiente: aprobación del comprobador del paso 32 y comprobación visual del paso 33 a 20px.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 

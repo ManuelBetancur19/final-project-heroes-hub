@@ -1,0 +1,40 @@
+/* Escala tipográfica: los valores en rem respetan el tamaño base del navegador. */
+:root {
+  --texto-xs: 0.6875rem;
+  --texto-sm: 0.8125rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.5rem;
+  --texto-titulo: clamp(1.875rem, 3vw, 2.625rem);
+  --texto-display: clamp(3.25rem, 6vw, 5.25rem);
+
+  --interlinea-base: 1.6;
+  --interlinea-titulo: 1.1;
+  --interletra-titulo: -0.04em;
+  --interletra-etiqueta: 0.2em;
+
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-8: 4rem;
+  --espacio-9: 5rem;
+
+  --radio-sm: 0.25rem;
+  --radio-md: 0.5rem;
+  --radio-lg: 1rem;
+  --radio-pill: 62.4375rem;
+
+  --sombra-elevada: 0 12px 28px #0004;
+  --sombra-dialogo: 0 24px 64px #0006;
+
+  --ancho-contenido: 72rem;
+  --margen-pagina: clamp(1rem, 4vw, 3rem);
+
+  --duracion-rapida: 120ms;
+  --duracion-base: 220ms;
+  --duracion-lenta: 360ms;
+  --curva-nexo: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,5 +1,6 @@
 @import "../../../packages/estilos/primitivos.css";
 @import "../../../packages/estilos/semanticos.css";
+@import "../../../packages/estilos/escalas.css";
 
 :root {
   --background: var(--color-fondo);
