@@ -144,6 +144,8 @@ Qué aprendí / decisión propia: aprendí a separar los estados del catálogo e
 
 Comprobación visual: abrí `http://localhost:5173` en Chrome. Con el tamaño de fuente del navegador en 20px verifiqué que aumentan el texto y los espacios definidos en `rem`. En DevTools emulé `prefers-reduced-motion: reduce` y confirmé que la interfaz lo recibe; el CSS de `base.css` desactiva animaciones y transiciones bajo esa preferencia. Al terminar restauré el tamaño de fuente de Chrome a 16px y dejé la emulación de movimiento en «No emulation».
 
+Contraste comprobable de la paleta: `packages/estilos/contraste.ts` exporta `luminancia`, `contraste` y `cumpleAA`, y `tests/contraste.test.ts` protege los pares de texto, superficie, acento lima y tema oro con los umbrales AA de WCAG. `npx vitest run tests/contraste.test.ts` pasó seis pruebas; `npm test` pasó 19 pruebas, `npm run typecheck` y `npm run lint` terminaron correctamente, y Prettier validó los archivos modificados. El borde normal `#304243` sobre el fondo `#0c181a` tiene una razón de solo 1.71:1; por eso los campos que necesitan un límite claramente visible deben usar `--color-borde-fuerte` (`#6d897a`) en vez de `--color-borde`.
+
 Pendiente: ninguno para este tema.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
